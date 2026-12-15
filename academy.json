@@ -1,0 +1,461 @@
+{
+  "name": "Online Taleem Ul Quraan wl Hadees Academy",
+  "city": "Sukkur, Pakistan",
+  "facebook": "Onlinetaleemulquraan",
+  "whatsapp": "",
+  "domain": "",
+  "demo": true,
+  "trial": "One introductory class of 20 minutes at no charge.",
+  "fees": [
+    {
+      "classes": 2,
+      "rates": {
+        "USD": 34,
+        "GBP": 27,
+        "CAD": 46,
+        "AUD": 44,
+        "PKR": 3000
+      }
+    },
+    {
+      "classes": 3,
+      "rates": {
+        "USD": 49,
+        "GBP": 36,
+        "CAD": 64,
+        "AUD": 60,
+        "PKR": 4500
+      }
+    },
+    {
+      "classes": 4,
+      "rates": {
+        "USD": 60,
+        "GBP": 46,
+        "CAD": 82,
+        "AUD": 78,
+        "PKR": 5800
+      }
+    },
+    {
+      "classes": 5,
+      "rates": {
+        "USD": 73,
+        "GBP": 54,
+        "CAD": 97,
+        "AUD": 92,
+        "PKR": 7000
+      }
+    }
+  ],
+  "courses": [
+    {
+      "slug": "noorani-qaida",
+      "name": "Noorani Qaida",
+      "seo": "Online Noorani Qaida Classes for Beginners",
+      "goal": "I’m learning Arabic letters",
+      "level": "First-time readers",
+      "summary": "Start with Arabic letters, short vowels and joined sounds to read your first words.",
+      "intro": "If you know some letters but get stuck when they join, start here. Work from single sounds to short words, with time to hear each example and read it back.",
+      "steps": [
+        [
+          "Recognise letters",
+          "Distinguish letters that share a shape. Compare baa, taa and thaa by counting the dots and noticing where they sit."
+        ],
+        [
+          "Read the short vowels",
+          "Read the same letter with fatha, kasra and damma. Change the order so you’re following the marks on the page."
+        ],
+        [
+          "Join letters into words",
+          "Learn how a letter changes shape at the beginning, middle and end of a word. Practise joining two sounds, then three."
+        ]
+      ],
+      "practice": "Read بَ (ba), بِ (bi) and بُ (bu). Now point to the letter that makes the sound “bi”. Look for the small stroke underneath.",
+      "progress": "Ask someone to point to the letters in a different order. Can you read the sound without starting the whole row again?",
+      "plan": [
+        "Compare three similar letters.",
+        "Read the same letter with three vowel marks.",
+        "Find the letters inside a word.",
+        "Read two joined sounds.",
+        "Read the row in a different order.",
+        "Return to two tricky sounds.",
+        "Read a short line to someone."
+      ]
+    },
+    {
+      "slug": "quran-tajweed",
+      "name": "Quran with Tajweed",
+      "seo": "Online Quran Reading & Tajweed Classes",
+      "goal": "I want to improve my recitation",
+      "level": "Readers who can join letters",
+      "summary": "Read from the Mushaf and practise the pronunciation, length and pauses in each verse.",
+      "intro": "If you can read Arabic words and want to recite more accurately, practise with a teacher who listens for a particular sound or pause and shows you how to adjust it.",
+      "steps": [
+        [
+          "Work on pronunciation",
+          "Listen to one letter at a time and practise where its sound is formed. Compare two sounds that you tend to mix up."
+        ],
+        [
+          "Recognise a rule in context",
+          "Identify a stretch or nasal sound in a familiar passage. Practise it with your teacher, then find a second example on the page."
+        ],
+        [
+          "Read a complete passage",
+          "Mark a suitable place to pause with your teacher. Read up to that point, take a breath and practise where to resume."
+        ]
+      ],
+      "practice": "Choose a short passage you’ve already studied. Read it slowly, mark one difficult word and bring that word to your next class.",
+      "progress": "Return to the same passage the next day. Can you apply the correction without a reminder and recognise the same sound in another word?",
+      "plan": [
+        "Choose a familiar passage.",
+        "Listen for one difficult sound.",
+        "Practise the word on its own.",
+        "Read the word in the full line.",
+        "Find a second example of that sound.",
+        "Practise stopping and resuming.",
+        "Read the passage to your teacher."
+      ]
+    },
+    {
+      "slug": "quran-memorization",
+      "name": "Quran Memorization",
+      "seo": "Online Quran Memorization & Hifz Classes",
+      "goal": "I’m ready to memorise",
+      "level": "Confident readers",
+      "summary": "Build a Hifz routine that balances new verses with regular revision of earlier lessons.",
+      "intro": "Start with a passage you can already recite accurately. Plan a small amount of new memorisation and give earlier verses a regular place in your week.",
+      "steps": [
+        [
+          "Prepare the passage",
+          "Read the next lines to your teacher. Resolve uncertain words before you start repeating them from memory."
+        ],
+        [
+          "Connect one verse to the next",
+          "Repeat a short section, cover the page and recall it. Practise the end of one verse together with the beginning of the next."
+        ],
+        [
+          "Keep older passages fresh",
+          "Rotate recent work and older passages. Note where you need a prompt and revisit that point before adding more."
+        ]
+      ],
+      "practice": "Recite yesterday’s lines with the page covered. Check the text, then repeat the last line together with the first line of today’s passage.",
+      "progress": "Try starting from a place your teacher chooses in the middle of a familiar passage. Note which transitions still need a prompt.",
+      "plan": [
+        "Check the next lines with your teacher.",
+        "Recall a short section without looking.",
+        "Link the last line to the next.",
+        "Review an older passage.",
+        "Repeat the difficult transitions.",
+        "Start from a different verse.",
+        "Recite the week’s work from memory."
+      ]
+    },
+    {
+      "slug": "hadees-islamic-studies",
+      "name": "Hadees & Islamic Studies",
+      "seo": "Online Hadees & Islamic Studies Classes",
+      "goal": "I want to learn Islamic studies",
+      "level": "Children and adults",
+      "summary": "Explore what the Prophet ﷺ taught about worship, good manners and everyday life.",
+      "intro": "Connect a short lesson in Hadees to a situation at home, at school or at work. Learn the meaning of everyday duas and the steps of daily worship.",
+      "steps": [
+        [
+          "Understand a daily dua",
+          "Choose a dua for a familiar moment in the day. Practise the words, discuss the meaning and decide when to say it."
+        ],
+        [
+          "Learn through demonstration",
+          "Work through wudu and salah step by step with a teacher. Explain the sequence in your own words and ask about any unclear step."
+        ],
+        [
+          "Put a lesson into practice",
+          "Discuss a short Hadees with your teacher and ask about its source. Think of one example of honesty or kindness you can practise that week."
+        ]
+      ],
+      "practice": "Think of a time someone helped a neighbour. Ask your teacher about a Hadees on caring for neighbours and discuss one way your family could help.",
+      "progress": "Can you explain the meaning of a dua in your own words and give an example of when you would use it?",
+      "plan": [
+        "Choose a daily dua with your teacher.",
+        "Practise a short phrase.",
+        "Explain its meaning.",
+        "Use it at the appropriate time.",
+        "Review a Hadees from class.",
+        "Discuss one example at home.",
+        "Share what you learned with your teacher."
+      ]
+    },
+    {
+      "slug": "tafseer",
+      "name": "Tafseer ul Quran",
+      "seo": "Online Tafseer ul Quran Classes",
+      "goal": "I want to understand a surah",
+      "level": "Reading for meaning",
+      "summary": "Explore a passage with a teacher, from key words to the context of the whole surah.",
+      "intro": "Choose a short passage you already recite. Compare translations and learn how a commentary helps explain the passage in context.",
+      "steps": [
+        [
+          "Read in context",
+          "Read the surrounding verses and identify who is speaking and who is being addressed."
+        ],
+        [
+          "Compare explanations",
+          "Look at a translation alongside a teacher-selected commentary. Track which details come from each source."
+        ],
+        [
+          "Return to the passage",
+          "Summarise the explanation and distinguish it from your own reflections."
+        ]
+      ],
+      "practice": "Read a translation of Surah Ad-Duha. Write down one question about the shift from reassurance to responsibility.",
+      "progress": "Which phrase supports your summary? Where did you find the explanation?",
+      "plan": [
+        "Choose a passage.",
+        "Read its translation.",
+        "Circle one recurring word.",
+        "Read the preceding verses.",
+        "Compare two explanations.",
+        "Write a short summary.",
+        "Discuss a question in class."
+      ]
+    },
+    {
+      "slug": "arabic-language",
+      "name": "Arabic Language",
+      "seo": "Online Arabic Language Classes",
+      "goal": "I want to speak Arabic",
+      "level": "New Arabic learners",
+      "summary": "Build practical vocabulary and use short conversations to practise speaking and listening.",
+      "intro": "Begin with a greeting and a question you can really use. Listen to a short exchange, swap roles with your teacher and work on the written form.",
+      "steps": [
+        [
+          "Listen and respond",
+          "Recognise names, greetings and simple questions in a short exchange."
+        ],
+        [
+          "Change the sentence",
+          "Swap a name, object or place while keeping the sentence structure."
+        ],
+        [
+          "Write a dialogue",
+          "Prepare a few lines, check the spelling and practise without the script."
+        ]
+      ],
+      "practice": "Label three objects in your study space in Arabic. Ask your teacher how to request one of them politely.",
+      "progress": "Can you answer a familiar question when the teacher changes one word?",
+      "plan": [
+        "Learn a greeting.",
+        "Listen for a name.",
+        "Read a short exchange.",
+        "Label three objects.",
+        "Ask a question.",
+        "Swap roles.",
+        "Speak without your notes."
+      ]
+    },
+    {
+      "slug": "quranic-arabic",
+      "name": "Quranic Arabic",
+      "seo": "Online Quranic Arabic Classes",
+      "goal": "I want to recognise Quranic vocabulary",
+      "level": "Readers of Arabic script",
+      "summary": "Study recurring words, pronouns and sentence patterns in familiar verses.",
+      "intro": "Work on one short passage at a time. Identify repeated words and the small additions that change their role in the sentence.",
+      "steps": [
+        [
+          "Build a word bank",
+          "Select words from a familiar surah and note their meanings in that context."
+        ],
+        [
+          "See the structure",
+          "Separate a word from its attached pronoun and trace who it refers to."
+        ],
+        [
+          "Read with context",
+          "Check your interpretation with a teacher and a trusted commentary."
+        ]
+      ],
+      "practice": "Choose one repeated word in a short surah and list the words immediately before and after it.",
+      "progress": "Can you explain the word in this passage without assuming it always means the same thing?",
+      "plan": [
+        "Choose a surah.",
+        "Mark repetitions.",
+        "List three words.",
+        "Find an attached pronoun.",
+        "Trace its reference.",
+        "Compare a translation.",
+        "Review with a teacher."
+      ]
+    },
+    {
+      "slug": "advanced-tajweed",
+      "name": "Advanced Tajweed",
+      "seo": "Online Advanced Tajweed Classes",
+      "goal": "I need detailed recitation feedback",
+      "level": "Fluent reciters",
+      "summary": "Refine articulation, letter qualities and transitions in connected recitation.",
+      "intro": "Bring a passage you read comfortably and one you find difficult. Your teacher can compare the two and identify one correction that carries across both.",
+      "steps": [
+        [
+          "Check articulation",
+          "Compare similar letters and practise them with different vowels."
+        ],
+        [
+          "Connect sounds",
+          "Review stretches, nasal sounds and the effect of the next letter in context."
+        ],
+        [
+          "Pause and resume",
+          "Discuss the meaning of a phrase before choosing where to pause or restart."
+        ]
+      ],
+      "practice": "Select a difficult transition. Practise the last word of one phrase and the first word of the next together.",
+      "progress": "Does the correction remain clear when you read at your normal pace?",
+      "plan": [
+        "Read a baseline passage.",
+        "Isolate one letter.",
+        "Repeat with different vowels.",
+        "Join two words.",
+        "Review vowel length.",
+        "Practise a pause.",
+        "Recite the complete passage."
+      ]
+    },
+    {
+      "slug": "ten-qiraat",
+      "name": "Ten Qira’at",
+      "seo": "Online Ten Qira’at Classes",
+      "goal": "I want to study the readings",
+      "level": "Advanced study by assessment",
+      "summary": "Explore transmitted Quranic readings through guided listening and supervised recitation.",
+      "intro": "Begin by discussing your current reading and previous study. Ask about a qualified teacher and the route of transmission before selecting material.",
+      "steps": [
+        [
+          "Map prior study",
+          "Identify the reading and narration you have studied and the texts you used."
+        ],
+        [
+          "Follow one route",
+          "Work within the reading selected by your teacher and annotate examples precisely."
+        ],
+        [
+          "Compare with care",
+          "Listen for differences in the assigned passage and demonstrate each version separately under guidance."
+        ]
+      ],
+      "practice": "Prepare a study record listing your previous teacher, narration and most recent assessed passage.",
+      "progress": "Can you identify the narration being practised and reproduce the assigned example consistently?",
+      "plan": [
+        "Gather study notes.",
+        "Confirm the assigned route.",
+        "Listen to the model.",
+        "Mark one example.",
+        "Practise separately.",
+        "Check the transition.",
+        "Recite for feedback."
+      ]
+    },
+    {
+      "slug": "ijazah",
+      "name": "Ijazah Preparation",
+      "seo": "Online Ijazah Preparation Programme",
+      "goal": "I want to prepare for Ijazah",
+      "level": "Assessment required",
+      "summary": "Prepare a recitation portfolio and discuss readiness for a supervised reading.",
+      "intro": "An Ijazah depends on the assessment and authorisation of a qualified teacher. Ask about current supervision and requirements before enrolling. Completion of lessons alone does not confer permission.",
+      "steps": [
+        [
+          "Review readiness",
+          "Describe your memorisation, previous teachers and the narration you have studied."
+        ],
+        [
+          "Plan supervised reading",
+          "Agree on a sequence of passages, a correction log and review points with your teacher."
+        ],
+        [
+          "Discuss assessment",
+          "Ask how errors are checked and what the supervising teacher requires for authorisation."
+        ]
+      ],
+      "practice": "Make a correction log with three columns for the verse, the issue and the date you recited it again.",
+      "progress": "Can you demonstrate each corrected passage when starting from an unfamiliar point?",
+      "plan": [
+        "Prepare your study record.",
+        "Select an assessed passage.",
+        "Recite slowly.",
+        "Log corrections.",
+        "Review older lines.",
+        "Repeat the assessed section.",
+        "Discuss readiness."
+      ]
+    },
+    {
+      "slug": "islamic-studies-kids",
+      "name": "Islamic Studies for Kids",
+      "seo": "Online Islamic Studies for Kids Classes",
+      "goal": "My child wants to learn about Islam",
+      "level": "Children and families",
+      "summary": "Connect duas, worship and good manners to everyday family routines.",
+      "intro": "A short story or a situation from home opens each discussion. Children practise explaining one idea in their own words before trying it during the week.",
+      "steps": [
+        [
+          "Daily duas",
+          "Learn a short dua and identify the moment when it is used."
+        ],
+        [
+          "Worship at home",
+          "Practise a step of wudu or salah with a demonstration and questions."
+        ],
+        [
+          "Everyday character",
+          "Talk through a situation involving sharing, keeping a promise or speaking gently."
+        ]
+      ],
+      "practice": "Ask your child to describe how they could welcome a new child to their class. Role-play both parts.",
+      "progress": "Can your child give a second example of the same value without help?",
+      "plan": [
+        "Choose a daily dua.",
+        "Learn one phrase.",
+        "Use it at home.",
+        "Listen to a short story.",
+        "Describe a kind action.",
+        "Try it together.",
+        "Share what happened."
+      ]
+    },
+    {
+      "slug": "ramadan-kids",
+      "name": "Ramadan for Kids",
+      "seo": "Online Ramadan for Kids Classes",
+      "goal": "I need a Ramadan routine for my child",
+      "level": "Seasonal family programme",
+      "summary": "Plan short Quran readings, revision and acts of kindness during Ramadan.",
+      "intro": "Fit a small activity around school and family time. Ask the academy about upcoming Ramadan sessions and local schedules.",
+      "steps": [
+        [
+          "Choose a reading goal",
+          "Pick a familiar short surah and decide which lines to review."
+        ],
+        [
+          "Learn a dua",
+          "Practise a phrase, discuss its meaning and connect it to a moment in the day."
+        ],
+        [
+          "Share a family project",
+          "Choose a small act of service and invite your child to help plan it."
+        ]
+      ],
+      "practice": "Create a seven-square Ramadan chart. Let your child choose a reading activity and an act of kindness.",
+      "progress": "Which activity did your child most enjoy repeating independently?",
+      "plan": [
+        "Pick one surah.",
+        "Read together.",
+        "Repeat a familiar line.",
+        "Discuss a dua.",
+        "Help with a meal.",
+        "Tell a family story.",
+        "Reflect on the week."
+      ]
+    }
+  ]
+}

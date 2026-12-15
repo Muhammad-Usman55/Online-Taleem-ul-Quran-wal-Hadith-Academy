@@ -1,0 +1,11 @@
+node_modules
+.next
+.vercel
+.preview
+.data
+.env*
+*.zip
+previews
+publish
+*.log
+Start-Academy.cmd

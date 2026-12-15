@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" fill="none" stroke="#ac7927" stroke-width="0.88">
+<defs><g id="petal"><path d="M0 0 24 -58 0 -118 -24 -58Z M0 -118 27 -147 0 -188 -27 -147Z M0 -188 37.4 -188 70.7 -170.5 70.7 -141.5 41.5 -129 27 -147 58 -158 37.4 -188 27 -147 41.5 -129 0 -118 0 -92 23 -115 0 -118"/><path d="M0 -188 0 -152 21 -128 29 -101 11 -67 0 -82 -11 -67 -29 -101 -21 -128 0 -152 M0 -103 18 -81 24 -58 0 -44 -24 -58 -18 -81Z M0 -44 17 -29 0 -7 -17 -29Z"/></g></defs>
+<use href="#petal" transform="rotate(0)"/>
+<use href="#petal" transform="rotate(22.5)"/>
+<use href="#petal" transform="rotate(45)"/>
+<use href="#petal" transform="rotate(67.5)"/>
+<use href="#petal" transform="rotate(90)"/>
+<use href="#petal" transform="rotate(112.5)"/>
+<use href="#petal" transform="rotate(135)"/>
+<use href="#petal" transform="rotate(157.5)"/>
+<use href="#petal" transform="rotate(180)"/>
+<use href="#petal" transform="rotate(202.5)"/>
+<use href="#petal" transform="rotate(225)"/>
+<use href="#petal" transform="rotate(247.5)"/>
+<use href="#petal" transform="rotate(270)"/>
+<use href="#petal" transform="rotate(292.5)"/>
+<use href="#petal" transform="rotate(315)"/>
+<use href="#petal" transform="rotate(337.5)"/></svg>

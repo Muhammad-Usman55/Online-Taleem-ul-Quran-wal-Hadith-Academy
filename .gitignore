@@ -1,0 +1,12 @@
+.next/
+node_modules/
+.vercel/
+.env*
+!.env.example
+*.log
+.preview/
+.data/
+publish/
+previews/
+*.zip
+Thumbs.db
