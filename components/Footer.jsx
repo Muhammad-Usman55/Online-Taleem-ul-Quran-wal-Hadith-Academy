@@ -54,7 +54,7 @@ export default function Footer(){
               </svg>
               Messenger
             </a>
-            {site.whatsapp&&<a href={'https://wa.me/'+site.whatsapp} target="_blank" rel="noopener"><Icon name="chat"/>WhatsApp</a>}
+            {site.whatsapp&&<a href={'https://wa.me/'+site.whatsapp} target="_blank" rel="noopener"><Icon name="whatsapp"/>WhatsApp</a>}
           </div>
         </div>
         <nav aria-label="Footer" className="footer-links">
