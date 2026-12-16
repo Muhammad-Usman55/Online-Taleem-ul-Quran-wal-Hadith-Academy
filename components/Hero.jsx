@@ -8,7 +8,7 @@ const lessonImage = {
   src: '/assets/online-quran-lesson-1536.jpg',
   width: 1536,
   height: 1024,
-  sizes: '(max-width:740px) 123vw, (min-width:1800px) 65vw, 69vw'
+  sizes: '(max-width:740px) 123vw, (max-width:980px) 65vw, (max-width:1180px) 66vw, (min-width:1800px) calc(50vw + 340px), 69vw'
 }
 
 const benefits = [
@@ -28,7 +28,11 @@ function FeaturedCourses() {
       <div className="cards">
         {site.courses.slice(0,4).map(course => (
           <article key={course.slug}>
-            <div className="course-art" aria-hidden="true"/>
+            <div className="course-art" aria-hidden="true">
+              <Image src="/assets/subjects-1152.jpg" alt="" width={1152} height={1152}
+                sizes="(max-width:740px) min(55vw, 300px), (max-width:1180px) 370px, 450px"
+                fetchPriority="low"/>
+            </div>
             <h3>{course.name}</h3>
             <p>{course.summary}</p>
             <Link className="text-link" href={'/'+course.slug} prefetch={false}
@@ -39,7 +43,7 @@ function FeaturedCourses() {
         ))}
       </div>
       <div className="course-paths">
-        <Link className="btn outline" href="/courses">View all {site.courses.length} courses <Icon name="arrow"/></Link>
+        <Link className="btn outline" href="/courses" prefetch={false}>View all {site.courses.length} courses <Icon name="arrow"/></Link>
         <a href="#course-guide" className="text-link">Help me choose <Icon name="chevron"/></a>
       </div>
     </section>
@@ -60,11 +64,11 @@ export default function Hero({intro}) {
           </em></h1>
           <p className="intro">{intro}</p>
           <div className="actions">
-            <Link className="btn primary" href="/free-trial">Start a free trial <Icon name="arrow"/></Link>
+            <Link className="btn primary" href="/free-trial" prefetch={false}>Start a free trial <Icon name="arrow"/></Link>
             <a className="btn outline" href="#courses"><Icon name="book"/>Explore courses</a>
           </div>
         </div>
-        <Image {...lessonImage} className="lesson-photo" alt="A young learner wearing headphones and following the Quran during an online class" preload/>
+        <Image {...lessonImage} className="lesson-photo" alt="A young learner wearing headphones and following the Quran during an online class" preload fetchPriority="high"/>
       </section>
       <section className="benefits" aria-label="How our lessons work">
         <ul className="wrap">

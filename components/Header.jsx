@@ -5,6 +5,12 @@ import Link from 'next/link'
 import {Brand,Icon,MenuLinks} from './Brand'
 import MenuGrid from './MenuGrid'
 
+function NavLink(props){
+ const [intent,setIntent]=useState(false)
+ const prepare=()=>setIntent(true)
+ return <Link {...props} prefetch={intent?null:false} onMouseEnter={prepare} onFocus={prepare}/>
+}
+
 export default function Header({courses,resources,accounts}){
  const pathname=usePathname()
  const [scrolled,setScrolled]=useState(false)
@@ -111,17 +117,17 @@ export default function Header({courses,resources,accounts}){
  <div className="wrap header-inner">
    <Brand/>
    <nav id="nav" className={expanded?'open':''} aria-label="Main">
-     <Link href="/" aria-current={active('/')}>Home</Link>
+     <NavLink href="/" aria-current={active('/')}>Home</NavLink>
      {gridMenu('courses','Courses',courses)}
-     <Link href="/teachers" aria-current={active('/teachers')}>Teachers</Link>
-     <Link href="/admissions" aria-current={active('/admissions')}>Pricing</Link>
+     <NavLink href="/teachers" aria-current={active('/teachers')}>Teachers</NavLink>
+     <NavLink href="/admissions" aria-current={active('/admissions')}>Pricing</NavLink>
      {gridMenu('resources','Resources',resources)}
      {dropdown('Login',signedIn?[['dashboard','My classroom'],...accounts]:accounts)}
-     <Link href="/contact" className={'mobile-contact'+(pathname==='/'?' mobile-trial':'')}>Contact us</Link>
-     <Link href="/free-trial" className="mobile-contact mobile-trial">Free trial</Link>
+     <NavLink href="/contact" className={'mobile-contact'+(pathname==='/'?' mobile-trial':'')}>Contact us</NavLink>
+     <NavLink href="/free-trial" className="mobile-contact mobile-trial">Free trial</NavLink>
    </nav>
-   {pathname==='/' ? <Link className="btn primary contact home-contact" href="/contact"><Icon name="chat"/>Contact us</Link>
-    : <Link className="btn primary contact" href="/free-trial">Free trial <Icon name="arrow"/></Link>}
+   {pathname==='/' ? <NavLink key="contact" className="btn primary contact home-contact" href="/contact"><Icon name="chat"/>Contact us</NavLink>
+    : <NavLink key="trial" className="btn primary contact" href="/free-trial">Free trial <Icon name="arrow"/></NavLink>}
    <button className="toggle" type="button" ref={burger} aria-label="Navigation menu" aria-expanded={expanded} aria-controls="nav"
      onClick={()=>expand(!expanded)} onKeyDown={e=>{if(e.key==='Tab'&&!e.shiftKey&&expanded){e.preventDefault();root.current.querySelector('nav a').focus()}}}>
      <span/><span/><span/>

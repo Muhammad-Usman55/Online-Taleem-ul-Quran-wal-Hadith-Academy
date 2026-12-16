@@ -4,7 +4,6 @@ import {useEffect} from 'react'
 export default function PageTools({slug}){
  useEffect(()=>{
   const controller=new AbortController()
-  document.documentElement.classList.add('enhanced')
   activate(controller.signal)
   return ()=>controller.abort()
  },[slug])
@@ -246,18 +245,6 @@ function setupEnquiry(form) {
 }
 const enquiry = document.querySelector('.compose');
 if (enquiry) setupEnquiry(enquiry);
-const estimate=el('.fee-preview')
-if(estimate){
- const refresh=()=>{
-   const choice=el('#frequency').selectedOptions[0],currency=el('#unit').value,minutes=el('#lesson-length').value
-   const quote=JSON.parse(choice.dataset.fees)[currency]*Number(minutes)/30
-   estimate.querySelector('output').textContent=currency+' '+quote.toLocaleString('en-US')+' / month'
-   estimate.querySelector('a').href='/contact?'+new URLSearchParams({plan:choice.value,currency,minutes,billing:'monthly'})
- }
- listen(estimate,'change',refresh)
- listen(window,'pageshow',refresh)
- refresh()
-}
 const rateCards=all('[data-rates]')
 if(rateCards.length){
  const params={currency:'currency',minutes:'duration',billing:'billing'}
@@ -322,19 +309,24 @@ if(reader){
  const current=location.pathname.split('/').pop()+'.html'
  const saved=getLocal('bookmark')
  const notice=el('.reader-notice')
- for(const b of all('.verse button')){
-  const value=current+'#'+b.parentElement.id
-  if(saved===value)b.setAttribute('aria-pressed','true')
-  b.onclick=()=>{
+ // A single listener covers all verses, including clicks on the bookmark SVG.
+ let marked=saved?.startsWith(current+'#')?
+   document.getElementById(saved.slice(current.length+1))?.querySelector('button'):null
+ marked?.setAttribute('aria-pressed','true')
+ listen(reader,'click',event=>{
+    const b=event.target.closest('.verse button')
+    if(!b)return
+    const value=current+'#'+b.parentElement.id
     const on=b.getAttribute('aria-pressed')!=='true'
     if(!saveLocal('bookmark',on?value:'')){notice.textContent='Storage unavailable. Save this link in your browser.';location.hash=b.parentElement.id;return}
-    for(const v of all('.verse button[aria-pressed="true"]'))v.setAttribute('aria-pressed','false')
+    marked?.setAttribute('aria-pressed','false')
+    marked=on?b:null
     b.setAttribute('aria-pressed',String(on))
     notice.textContent=on?'Bookmark set at '+b.textContent.trim()+' on this device.':'Bookmark removed.'
     clearTimeout(reader.messageTimer)
     reader.messageTimer=setTimeout(()=>notice.textContent='',3500)
-  }
- }
+ })
+ signal.addEventListener('abort',()=>clearTimeout(reader.messageTimer),{once:true})
 }
 if(el('#resume')){
  const resume=()=>{
@@ -396,7 +388,6 @@ function classroomLink(show){
   else sessionStorage.removeItem('classroom')
  }catch{}
 }
-try{classroomLink(!!sessionStorage.getItem('classroom'))}catch{}
 if(el('#reveal'))el('#reveal').onclick=()=>{
  const show=el('#password').type==='password'
  el('#password').type=show?'text':'password'
@@ -536,16 +527,6 @@ const selectedCourse=el('select[name="course"]')
 if(selectedCourse && [...selectedCourse.options].some(o=>o.value===query.get('course'))) selectedCourse.value=query.get('course')
 const tutorChoice=el('select[name=tutor]')
 if(tutorChoice&&['Male teacher','Female teacher'].includes(query.get('tutor'))) tutorChoice.value=query.get('tutor')
-const sounds=all('.sound-choices button')
-const feedback={
- ba:'That’s “ba”. The stroke is above the letter. Try the one with a stroke below.',
- bi:'Yes, this is “bi”. The little stroke below the dot is called a kasra.',
- bu:'That’s “bu”. Look for a small straight stroke below the dot and try again.'
-}
-for(const option of sounds)option.onclick=()=>{
- for(const other of sounds)other.setAttribute('aria-pressed',String(other===option))
- el('.sound-answer').textContent=feedback[option.dataset.sound]
-}
 
 const library=el('.library-reader')
 if(library){

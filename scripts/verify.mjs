@@ -35,6 +35,16 @@ for(const [slug,page] of pages){
    descriptions.add(desc)
    urls.add(new URL(canonical).href)
  }else assert(html.includes('content="noindex'),'Expected noindex for '+slug)
+ // Optimized images point to the loader. Check the underlying local file too.
+ for(const [img] of html.matchAll(/<img\s[^>]*>/gi)){
+   const src=img.match(/\ssrc="([^"]+)"/i)?.[1]
+   assert(src&&/\salt="/i.test(img),'Image missing src or alt on '+slug)
+   assert(/\swidth="\d+"/i.test(img)&&/\sheight="\d+"/i.test(img),'Image dimensions on '+slug)
+   if(!src.startsWith('/_next/image?'))continue
+   const asset=new URL(src.replaceAll('&amp;','&'),'http://localhost').searchParams.get('url')
+   assert(asset?.startsWith('/assets/')&&existsSync('public'+asset),'Missing image on '+slug+' '+asset)
+   assert(/\ssrcset="/i.test(img)&&/\ssizes="/i.test(img),'Responsive image missing on '+slug)
+ }
  for(const [,link] of html.matchAll(/(?:href|src|action)="([^"]+)"/g)){
    if(link.startsWith('tel:')){
      assert(phone&&link==='tel:'+phone,'Invalid phone link on '+slug)

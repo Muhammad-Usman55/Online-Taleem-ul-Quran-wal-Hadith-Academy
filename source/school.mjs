@@ -1,4 +1,4 @@
-export default function school({courses,action,arrow,label,button,esc,site,read,faqList,questions}){
+export default function school({courses,action,arrow,label,button,esc,site,read,faqList,questions,photo}){
  const levels=[
   ['I’m new to Arabic','Can you read the letters out of order?','With the alphabet in front of you, point to three letters at random. If you can name them but get stuck when they join, bring that exact row to class. Your teacher can start there.','Practise recognising a letter in different positions, then read short words with vowel marks.'],
   ['I can read words','Where does your reading slow down?','Pick two lines you haven’t memorised. If you can join the letters but rush long vowels or hesitate between words, ask the teacher to listen to those two lines.','Practise the sound in one word, put it back in the phrase and try the same rule on a different line.'],
@@ -47,7 +47,7 @@ ${quran.slice(quran.indexOf('# PLEASE'))}
  ${action('study-a-child-s-first-noorani-qaida.html','A five-minute activity for parents')}</div></div>
  </section>
  <section class="wrap block local-story">
- <img loading="lazy" src="assets/study-copy.jpg" alt="A copy of the Quran resting on a carved wooden stand" width="1080" height="720">
+ ${photo('study-copy.jpg','A copy of the Quran resting on a carved wooden stand','story')}
  <div>${label(esc(site.city))}<h2>Meet Taleem Ul Quraan wl Hadees Academy</h2>
  <p>Our online Quran academy teaches children and adults one to one. In your first call, bring the last page you studied, even if it’s been years. If you’re beginning today, tell us which letters look familiar.</p>
  <p>Parents can sit in for the first lesson. Ask the teacher to show you one word to revisit and how to prompt your child without giving away the answer.</p>

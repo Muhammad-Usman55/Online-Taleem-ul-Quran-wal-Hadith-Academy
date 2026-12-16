@@ -1,5 +1,5 @@
 import {programmeTools} from './programmes.mjs'
-export default function information({site,esc,feature,action,page,button,callToAction,links,label,courses}){
+export default function information({site,esc,feature,action,page,button,callToAction,links,label,courses,photo}){
  const {pathwaysFor,directory,planner,worksheet}=programmeTools({action,label,courses,esc})
  const data=[
  ['teachers','Online Quran Teachers','Tutors','Find a teacher who understands what you want to improve. Use a short reading sample to discuss level, lesson language and availability.',8,'For a first reading lesson','Bring one line you know well and another you find difficult. Ask your tutor to demonstrate one correction and listen as you try again.','For advanced study','Tell us which narration you study and how far you have read. Ask about supervision, qualifications and the language used for feedback.'],
@@ -25,7 +25,10 @@ export default function information({site,esc,feature,action,page,button,callToA
  `${feature('Academy guide','Programmes <em>&amp; services</em>','Choose by teacher preference, location or school holiday.')}<div class="wrap block programme-directory">${directory([families,regions,holidays,community])}</div>${callToAction('Looking for a different time zone?','Send us your city, a preferred time and a second option.','contact.html','Discuss my schedule')}`)
  for(const [slug,title,tag,intro,art,h1,p1,h2,p2] of data){
   const free=slug==='free-resources',giving=['sponsorship','ramadan-giving'].includes(slug)
-  page(slug,title,intro,feature(tag,title,intro,button(free?'read-quran.html':'contact.html?topic='+slug,free?'Read Quran':'Make an enquiry'),['kids','teachers','female-teachers','free-resources'].includes(slug)?`<img class="course-photo" src="assets/${slug==='kids'?'reading-1200':free?'reading-page':'study-copy'}.jpg" alt="${slug==='kids'?'A child reading from the Quran':'Quran on a reading stand'}" width="600" height="400">`:'')+
+  const image=slug==='kids'?photo('reading-1200.jpg','A child reading from the Quran'):
+    slug==='free-resources'?photo('reading-page.jpg','Open pages of a Quran'):
+    ['teachers','female-teachers'].includes(slug)?photo('study-copy.jpg','Quran on a reading stand'):''
+  page(slug,title,intro,feature(tag,title,intro,button(free?'read-quran.html':'contact.html?topic='+slug,free?'Read Quran':'Make an enquiry'),image)+
   `<section class="wrap block lesson editorial"><div>${label('Your options')}<h2>${h1}</h2><p>${p1}</p>${action(free?'blog.html':giving?'programmes.html':slug==='uk'||slug==='summer-uk'?'admissions.html?currency=GBP':'admissions.html',free?'Browse study notes':giving?'More programmes':'Explore fees')}</div>
   <div class="exercise"><h2>${h2}</h2><p>${p2}</p>${action(giving?'contact.html?topic='+slug:'courses.html',giving?'Contact us':'All courses')}</div></section>`+
   pathwaysFor(slug)+(free?worksheet:planner(slug))+
