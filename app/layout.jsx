@@ -11,7 +11,7 @@ export const metadata={metadataBase:new URL(base),icons:{icon:'/assets/mark.svg'
 export const viewport={themeColor:'#fcfaf3',width:'device-width',initialScale:1}
 const symbols=readFileSync(join(process.cwd(),'source/icons.svg'),'utf8')
 export default function RootLayout({children}){
- return <html lang="en"><head>
+ return <html lang="en" data-scroll-behavior="smooth"><head>
   <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/>
   <link rel="preload" href="/assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/>
  </head>

@@ -123,6 +123,10 @@
 body:has(.o-dialog[open]) { overflow:hidden }
 .o-dialog { border:0; border-radius:19px; width:min(570px,95vw); padding:0; color:var(--forest); max-height:92dvh; background:white; overscroll-behavior:contain }
 .o-dialog::backdrop { background:#0a2c26a8; backdrop-filter:blur(3px) }
+@media (prefers-reduced-motion:no-preference) {
+ .o-dialog[open] { animation:panel-in .17s var(--ease-out) }
+ .o-stats a { transition:transform .18s var(--ease-out),border-color .18s }
+}
 .o-dialog-head,.o-bottom { position:sticky; background:white; z-index:1 }
 .o-dialog-head { top:0 }
 .o-bottom { bottom:0; border-top:1px solid var(--edge); padding:16px 24px }
@@ -147,9 +151,16 @@ body:has(.o-dialog[open]) { overflow:hidden }
  .o-bar { height:68px }
  .o-main { margin:0 }
  .o-side { display:none }
- .o-side.expanded { display:flex; width:min(275px,84vw); padding:20px 16px }
+ .o-side.expanded { display:flex; width:min(275px,84vw); padding:20px 16px; overscroll-behavior:contain }
+ @media (prefers-reduced-motion:no-preference) {
+  .o-side.expanded { animation:office-menu-in .2s var(--ease-out) }
+ }
  .o-shade { display:block; position:fixed; inset:0; z-index:9; background:#0a292590 }
  body:has(.o-side.expanded) { overflow:hidden }
+}
+@keyframes office-menu-in {
+ from { opacity:0; translate:-18px 0 }
+ to { opacity:1; translate:0 0 }
 }
 @media (max-width:760px) {
  .o-gate { display:flex; flex-direction:column }

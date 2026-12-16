@@ -13,7 +13,6 @@ function NavLink(props){
 
 export default function Header({courses,resources,accounts}){
  const pathname=usePathname()
- const [scrolled,setScrolled]=useState(false)
  const [expanded,expand]=useState(false)
  const [menu,show]=useState('')
  const root=useRef(null)
@@ -63,7 +62,15 @@ export default function Header({courses,resources,accounts}){
    }
  },[menu,expanded])
  useEffect(()=>{
-   const onScroll=()=>setScrolled(window.scrollY>8)
+   // Only touch the header when the scroll position crosses its threshold.
+   const header=root.current
+   let scrolled=false
+   const onScroll=()=>{
+     const next=window.scrollY>8
+     if(next===scrolled)return
+     scrolled=next
+     header.classList.toggle('scrolled',next)
+   }
    onScroll()
    window.addEventListener('scroll',onScroll,{passive:true})
    return ()=>window.removeEventListener('scroll',onScroll)
@@ -113,7 +120,7 @@ export default function Header({courses,resources,accounts}){
    <summary data-menu={label} onClick={e=>{e.preventDefault();toggle(label)}}>{label} <Icon name="chevron"/></summary>
    <div><MenuLinks items={items}/></div>
  </details>
- return <header ref={root} className={scrolled?'scrolled':undefined} onClick={e=>{if(e.target.closest('a'))close()}}>
+ return <header ref={root} onClick={e=>{if(e.target.closest('a'))close()}}>
  <div className="wrap header-inner">
    <Brand/>
    <nav id="nav" className={expanded?'open':''} aria-label="Main">

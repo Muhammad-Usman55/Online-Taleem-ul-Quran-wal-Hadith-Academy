@@ -286,7 +286,7 @@ function Dashboard({data,save,refresh,busy,error,clear,notice}){
    setTab(icons[id]&&links.some(l=>l[0]===id)?id:'overview')
    open(false)
    setRecord(null)
-   window.scrollTo(0,0)
+   window.scrollTo({top:0,behavior:'instant'})
   }
   const escape=e=>{if(e.key==='Escape')open(false)}
   route()

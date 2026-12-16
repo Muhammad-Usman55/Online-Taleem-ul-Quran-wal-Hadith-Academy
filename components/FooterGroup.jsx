@@ -14,7 +14,9 @@ export default function FooterGroup({title,children}){
           {title}<Icon name="plus"/>
         </button>
       </h2>
-      <div id={id} className={open?'footer-items expanded':'footer-items'}>{children}</div>
+      <div id={id} className={open?'footer-items expanded':'footer-items'}>
+        <div>{children}</div>
+      </div>
     </section>
   )
 }

@@ -11,6 +11,7 @@
   --heading:"Source Serif",Georgia,serif;
   --gutter:clamp(24px,6.7vw,144px);
   --header:88px;
+  --ease-out:cubic-bezier(.2,.7,.25,1);
 }
 * { box-sizing:border-box }
 html { scroll-behavior:smooth; scroll-padding-top:var(--header) }
@@ -51,10 +52,15 @@ header {
   transition:background-color .18s,box-shadow .18s;
 }
 header.scrolled,header:has(#nav.open) {
-  background:rgb(252 250 243 / .86);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
+  background:rgb(252 250 243 / .98);
   box-shadow:0 1px 0 #103b3214;
+}
+@media (min-width:981px) and (pointer:fine) {
+  header.scrolled {
+    background:rgb(252 250 243 / .9);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+  }
 }
 /* Extend the opening artwork behind the navigation without lifting page text. */
 .opening, .page-sections > :is(.banner,.contact-page):first-child {
@@ -145,7 +151,7 @@ textarea { display:block; margin-top:14px; resize:vertical; line-height:1.45 }
 }
 @media (max-width:980px) {
   .toggle { display:grid; place-content:center; gap:5px; width:44px; height:44px; justify-content:end; padding-right:2px }
-  .toggle span { background:var(--ink); width:23px; height:2px; border-radius:3px; transition:transform .2s }
+  .toggle span { background:var(--ink); width:23px; height:2px; border-radius:3px; transition:transform .2s var(--ease-out),opacity .14s }
   .toggle[aria-expanded="true"] span:first-child { transform:translateY(7px) rotate(45deg) }
   .toggle[aria-expanded="true"] span:nth-child(2) { opacity:0 }
   .toggle[aria-expanded="true"] span:last-child { transform:translateY(-7px) rotate(-45deg) }
@@ -212,11 +218,6 @@ textarea { display:block; margin-top:14px; resize:vertical; line-height:1.45 }
   .contact { display:none }
   h1 { font-size:36px }
 }
-@media (prefers-reduced-motion:reduce) {
-  html { scroll-behavior:auto }
-  *,*::after,*::before { transition:none!important }
-}
-
 /* Shared pages */
 [hidden],.mobile-contact,html:not(.enhanced) .interactive { display:none!important }
 .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
@@ -414,8 +415,16 @@ progress { display:block; accent-color:var(--green); width:100%; height:13px; ma
   .enhanced .footer-group button { display:flex; min-height:56px; width:100%; align-items:center; justify-content:space-between; letter-spacing:inherit }
   .footer-group button svg { width:20px; height:20px }
   .footer-group button[aria-expanded=true] svg { transform:rotate(45deg) }
-  .footer-items { padding-bottom:12px }
-  .enhanced .footer-items:not(.expanded) { display:none }
+  .footer-items>div { min-height:0; overflow:hidden }
+  .footer-items a:last-child { margin-bottom:12px }
+  .enhanced .footer-items {
+    display:grid;
+    grid-template-rows:0fr;
+    visibility:hidden;
+    opacity:0;
+    transition:grid-template-rows .22s var(--ease-out),opacity .16s,visibility .22s;
+  }
+  .enhanced .footer-items.expanded { grid-template-rows:1fr; visibility:visible; opacity:1 }
   .footer-items a { display:flex; align-items:center; width:100%; min-height:44px; font-size:15px }
   .footer-bottom { grid-template-columns:1fr 44px; gap:12px; padding-block:16px calc(24px + env(safe-area-inset-bottom)) }
   .footer-bottom nav { grid-area:1/1/2/3; gap:0 16px }
@@ -648,7 +657,6 @@ form.exercise textarea { margin-top:6px }
 .opening .primary { gap:18px }
 .opening .btn,.header-inner .contact,.featured-courses .btn,#contact .btn { border-radius:99px }
 .opening .btn,.home-contact { transition:background-color .2s,box-shadow .2s,transform .2s }
-.opening .primary:hover,.home-contact:hover { transform:translateY(-2px) }
 .opening .outline { background:#fffdf88c }
 .opening .outline:hover { background:#fff }
 .featured-courses { padding-block:clamp(46px,4.2vw,76px) }
@@ -1043,6 +1051,46 @@ form.exercise #reveal { position:absolute; inset:8px 3px 2px auto; width:68px; c
 .menu-symbol { width:30px; height:30px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
 .menu-grid a:is(:hover,:focus-visible) { background:#edf2e9; outline-offset:-2px }
 .menu-grid a:is(:hover,:focus-visible) .menu-art { background:#fff; color:var(--ink) }
+
+/* Use the native page scroll. Only animate controls the visitor opens or presses. */
+@media (prefers-reduced-motion:no-preference) {
+  .menu-panel:not([hidden]),.dropdown[open]>div,#read-along:not([hidden]) {
+    animation:panel-in .17s var(--ease-out);
+  }
+  .btn:active,.play:active,.back-to-top:active { transform:scale(.97); transition-duration:.09s }
+  .wave:not(:active)::after { transition:clip-path .24s linear }
+  @supports (interpolate-size:allow-keywords) {
+    main details::details-content {
+      interpolate-size:allow-keywords;
+      height:0;
+      overflow:clip;
+      opacity:0;
+      transition:height .21s var(--ease-out),opacity .16s,content-visibility .21s allow-discrete;
+    }
+    main details[open]::details-content { height:auto; opacity:1 }
+  }
+}
+@keyframes panel-in {
+  from { opacity:0; translate:0 -6px }
+  to { opacity:1; translate:0 0 }
+}
+@media (max-width:980px) and (prefers-reduced-motion:no-preference) {
+  #nav {
+    opacity:0;
+    translate:0 -8px;
+    transition:opacity .16s,translate .2s var(--ease-out),display .2s allow-discrete;
+  }
+  #nav.open { opacity:1; translate:0 0 }
+  #nav:not(.open) { pointer-events:none }
+  @starting-style {
+    #nav.open { opacity:0; translate:0 -8px }
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .opening .primary:hover:not(:active),.home-contact:hover:not(:active) { transform:translateY(-2px) }
+  .featured-courses article { transition:transform .22s var(--ease-out),box-shadow .22s,border-color .22s }
+  .featured-courses article:is(:hover,:focus-within) { transform:translateY(-3px) }
+}
 
 @media (max-width:980px) {
   .nav-section { display:block; height:auto }
