@@ -10,6 +10,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "verify": "node scripts/verify.mjs",
+    "admin:setup": "node scripts/admin-setup.mjs",
     "account": "node --env-file-if-exists=.env.local scripts/account.mjs"
   },
   "dependencies": {

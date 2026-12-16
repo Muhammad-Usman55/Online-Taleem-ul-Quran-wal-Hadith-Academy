@@ -14,7 +14,6 @@ export default function portal({site,esc,page,action,button,label,feature,direct
     <div class="password-box"><input type="password" required autocomplete="current-password" id="password"><button type="button" id="reveal" aria-controls="password" aria-pressed="false">Show</button></div>
     <noscript>Enable JavaScript to sign in and manage homework.</noscript>
     <p role="status"></p><button type="submit" class="btn primary">Sign in</button>
-    ${site.demo?`<button type="button" class="btn outline" id="demo">Use demo account</button><p class="help">Local demo · Use sample information only.</p>`:''}
     ${action('contact.html?topic=access','Request access or password help')}
    </form></section>`)
  }
@@ -22,7 +21,7 @@ export default function portal({site,esc,page,action,button,label,feature,direct
  `<div class="wrap block dashboard"><div class="dashboard-top"><h1>My classroom</h1><button id="logout" class="btn outline" hidden>Sign out</button></div>
  <p role="status">Checking session…</p>
  <div id="signed-out" class="actions" hidden>${button('student-login.html','Student login')}${button('teacher-login.html','Teacher login')}</div>
- <div class="lesson" id="board" hidden><div><h2>Assignments</h2><label class="task-filter">Show<select id="task-filter"><option value="all">All assignments</option><option value="open">To do</option><option value="done">Completed</option></select></label><div id="tasks"></div></div>
+ <div class="lesson" id="board" hidden><div><div id="lesson-list"></div><h2>Assignments</h2><label class="task-filter">Show<select id="task-filter"><option value="all">All assignments</option><option value="open">To do</option><option value="done">Completed</option></select></label><div id="tasks"></div></div>
  <form class="exercise" id="assign" hidden><h2>Set homework</h2><label>Student<select required id="student"></select></label><label>Task<textarea rows="4" maxlength="500" required id="task"></textarea></label><label>Due date<input type="date" id="due" required></label><button type="submit" class="btn primary">Assign task</button><p role="status" id="assign-result"></p></form>
  <div id="student-panel" class="exercise" hidden><h2>Practice tools</h2>${action('read-quran.html','Open the reader')}<br>${action('courses.html','Weekly practice plans')}</div></div></div>`)
  const titles=new Map(directory)

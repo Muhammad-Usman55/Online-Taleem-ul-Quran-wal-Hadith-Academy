@@ -1,7 +1,7 @@
 import {Brand,Icon,MenuLinks} from './Brand'
 import FooterGroup from './FooterGroup'
 import {legal,portals} from '../lib/catalog.mjs'
-import {site} from '../lib/site.mjs'
+import {site,phone,displayPhone} from '../lib/site.mjs'
 
 const groups = [
   ['Courses', [
@@ -21,7 +21,7 @@ const groups = [
   ]],
   ['Academy', [
     ['about','About us'], ['contact','Contact us'], ...portals,
-    ['testimonials','Student feedback'], ['sitemap','All pages']
+    ['testimonials','Student feedback'], ['sitemap','All pages'], ['admin','Admin login']
   ]]
 ]
 
@@ -32,12 +32,15 @@ export default function Footer(){
         <div className="footer-identity">
           <Brand/>
           <p>One-to-one online Quran, Arabic and Islamic studies classes for children and adults.</p>
-          <span className="footer-location">
-            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
-            </svg>
-            {site.city}
-          </span>
+          <div className="footer-details">
+            <span className="footer-location">
+              <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+              </svg>
+              {site.city}
+            </span>
+            {phone&&<a className="footer-phone" href={'tel:'+phone} aria-label={'Call '+displayPhone}><Icon name="phone"/>{displayPhone}</a>}
+          </div>
           <div className="footer-social">
             <a href={'https://www.facebook.com/'+site.facebook} target="_blank" rel="noopener">
               <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">

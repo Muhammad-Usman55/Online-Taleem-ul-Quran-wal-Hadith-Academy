@@ -1,10 +1,12 @@
-import {pages} from '../lib/catalog.mjs'
+import {publicPage} from '../lib/publishing.mjs'
 import {metadataFor} from '../lib/metadata.mjs'
 import AcademyPage from '../components/AcademyPage'
 import Hero from '../components/Hero'
 
-const home=pages.get('index')
-export const metadata=metadataFor(home)
-export default function Home(){
- return <AcademyPage page={home}><Hero/></AcademyPage>
+export async function generateMetadata(){
+ return metadataFor(await publicPage('index'))
+}
+export default async function Home(){
+ const home=await publicPage('index')
+ return <AcademyPage page={home}><Hero intro={home.intro}/></AcademyPage>
 }

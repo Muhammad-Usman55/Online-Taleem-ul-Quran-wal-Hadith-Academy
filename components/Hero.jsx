@@ -4,6 +4,13 @@ import {site} from '../lib/site.mjs'
 import {Icon} from './Brand'
 import Recitation from './Recitation'
 
+const lessonImage = {
+  src: '/assets/online-quran-lesson-1536.jpg',
+  width: 1536,
+  height: 1024,
+  sizes: '(max-width:740px) 123vw, (min-width:1800px) 65vw, 69vw'
+}
+
 const benefits = [
   ['screen', 'Live online classes', 'One-to-one teaching'],
   ['people', 'Kids & adults', 'All reading levels'],
@@ -39,25 +46,25 @@ function FeaturedCourses() {
   )
 }
 
-export default function Hero() {
+export default function Hero({intro}) {
   return (
     <>
       <section className="opening" aria-labelledby="title">
         <div className="wrap opening-text">
           <p className="eyeline"><Icon name="star"/>Online Quran Academy</p>
+          <Image {...lessonImage} className="lesson-backdrop" alt="" />
           <h1 id="title">Learn the Quran<br/>with <em>Confidence
             <svg viewBox="0 0 360 20" preserveAspectRatio="none" aria-hidden="true">
               <path d="M3 16 Q157 -10 356 13 Q364 15 356 17 Q182 3 4 20 Q-3 20 3 16Z"/>
             </svg>
           </em></h1>
-          <p className="intro">Live online Quran classes for kids and adults. From your first Arabic letters to reciting with Tajweed, learn at your own pace with a dedicated teacher.</p>
+          <p className="intro">{intro}</p>
           <div className="actions">
             <Link className="btn primary" href="/free-trial">Start a free trial <Icon name="arrow"/></Link>
             <a className="btn outline" href="#courses"><Icon name="book"/>Explore courses</a>
           </div>
         </div>
-        <Image className="lesson-photo" src="/assets/online-quran-lesson-1536.jpg" alt="A young learner wearing headphones and following the Quran during an online class"
-          width={1536} height={1024} sizes="(max-width:740px) 117vw, (min-width:1800px) 65vw, 69vw" preload/>
+        <Image {...lessonImage} className="lesson-photo" alt="A young learner wearing headphones and following the Quran during an online class" preload/>
       </section>
       <section className="benefits" aria-label="How our lessons work">
         <ul className="wrap">

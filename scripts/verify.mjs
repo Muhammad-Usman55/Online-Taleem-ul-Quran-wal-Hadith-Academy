@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
+import {phone} from '../lib/site.mjs'
 import {pages} from '../lib/catalog.mjs'
 
 const dir=join(process.cwd(),'.next','server','app')
 if(!existsSync(dir))throw Error('Run npm run build first.')
 const read=file=>readFileSync(join(dir,file),'utf8')
+const office=read('admin.html')
+assert(office.includes('noindex')&&!office.includes('academy-office=')&&!office.includes('example.test'),'Check admin shell')
+for(const role of ['student','teacher']){
+ assert(!read(role+'-login.html').includes('Use demo account'),'Sample login must be disabled')
+}
 const titles=new Set(),descriptions=new Set(),urls=new Set()
 const targetIds=new Map(),links=[]
 const checkedAssets=new Set()
@@ -30,6 +36,10 @@ for(const [slug,page] of pages){
    urls.add(new URL(canonical).href)
  }else assert(html.includes('content="noindex'),'Expected noindex for '+slug)
  for(const [,link] of html.matchAll(/(?:href|src|action)="([^"]+)"/g)){
+   if(link.startsWith('tel:')){
+     assert(phone&&link==='tel:'+phone,'Invalid phone link on '+slug)
+     continue
+   }
    if(/^https?:/.test(link)||link.startsWith('/_next/')||link.startsWith('/api/'))continue
    if(link.startsWith('/assets/')){
      if(checkedAssets.has(link))continue
@@ -43,6 +53,7 @@ for(const [slug,page] of pages){
      checkedAssets.add(link)
      continue
    }
+   if(link==='/admin')continue
    const [path,hash]=link.split('#')
    const target=path===''?slug:path.split('?')[0].slice(1)||'index'
    links.push([slug,target,hash])
@@ -51,6 +62,11 @@ for(const [slug,page] of pages){
 for(const [slug,target,hash] of links){
  assert(targetIds.has(target),'Broken route '+slug+' to '+target)
  if(hash)assert(targetIds.get(target).has(hash),'Broken fragment '+slug+' to '+target+'#'+hash)
+}
+if(phone){
+ const contact=read('contact.html')
+ assert(contact.includes('href="tel:'+phone+'"')&&contact.includes('data-number="'+phone.slice(1)+'"'),'Contact links')
+ assert(read('index.html').includes('href="https://wa.me/'+phone.slice(1)+'"'),'Footer WhatsApp')
 }
 const referencePages=readFileSync('page-coverage.csv','utf8').trim().split(/\r?\n/).slice(1)
 for(const row of referencePages){

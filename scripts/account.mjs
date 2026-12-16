@@ -1,11 +1,8 @@
-import {connect,initialize,close,createUser} from '../lib/database.mjs'
-import {site} from '../lib/site.mjs'
+import {connect,close,createUser} from '../lib/database.mjs'
 import {randomBytes} from 'node:crypto'
 const [role,emailArg,name,teacherEmail]=process.argv.slice(2)
-if(site.demo)throw Error('Set demo to false before provisioning the production database.')
 try{
  const query=await connect()
- await initialize(query)
  if(role==='init')console.log('Portal schema ready.')
  else{
   const email=emailArg?.trim().toLowerCase()

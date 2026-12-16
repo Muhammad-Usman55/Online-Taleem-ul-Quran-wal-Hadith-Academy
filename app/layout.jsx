@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
+import SiteFrame from '../components/SiteFrame'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import {base,site} from '../lib/site.mjs'
@@ -17,8 +18,8 @@ export default function RootLayout({children}){
  <body id="top">
   <a className="skip" href="#main">Skip to content</a>
   <div aria-hidden="true" dangerouslySetInnerHTML={{__html:symbols}}/>
-  <Header courses={site.courses.map(c=>[c.slug,c.name])} resources={explore} accounts={portals}/>
+  <SiteFrame top={<Header courses={site.courses.map(c=>[c.slug,c.name])} resources={explore} accounts={portals}/>} bottom={<Footer/>}>
   <main id="main">{children}</main>
-  <Footer/>
+  </SiteFrame>
  </body></html>
 }

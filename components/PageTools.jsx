@@ -1,18 +1,17 @@
 'use client'
 import {useEffect} from 'react'
-import {demoPortal} from '../lib/demo-portal'
 
-export default function PageTools({slug,browserDemo}){
+export default function PageTools({slug}){
  useEffect(()=>{
   const controller=new AbortController()
   document.documentElement.classList.add('enhanced')
-  activate(controller.signal,browserDemo)
+  activate(controller.signal)
   return ()=>controller.abort()
- },[slug,browserDemo])
+ },[slug])
  return null
 }
 
-function activate(signal,browserDemo){
+function activate(signal){
 const listen=(target,event,fn)=>target.addEventListener(event,fn,{signal})
 const root=document.querySelector('main')
 const el=s=>root.querySelector(s)
@@ -208,6 +207,28 @@ function setupEnquiry(form) {
     copy.querySelector('span').textContent='Copy text'
     status.textContent=hint
   }
+  const send=field('direct-send'),result=field('direct-result')
+  const sender=field('sender-name'),contact=field('sender-email')
+  sender.required=contact.required=true
+  listen(send,'click',async()=>{
+    if(!sender.reportValidity()||!contact.reportValidity())return
+    const payload={action:'submit',name:sender.value,contact:contact.value,topic:purpose.value,message:draft.value,website:field('sender-website').value}
+    send.disabled=true
+    result.textContent='Sending…'
+    try{
+      const response=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal})
+      const data=await response.json()
+      if(!response.ok)throw Error(data.error)
+      result.textContent='Your enquiry was received. The academy can reply by email.'
+      send.textContent='Sent'
+    }catch(e){
+      send.disabled=false
+      result.textContent=e.message+' You can also use Messenger.'
+    }
+  })
+  listen(form,'input',()=>{
+    if(send.textContent==='Sent'){send.disabled=false;send.textContent='Send enquiry';result.textContent=''}
+  })
   listen(form,'input', compose);
   listen(form,'change', compose);
   listen(copy,'click', async () => {
@@ -388,10 +409,6 @@ function setupPortal(){
  const status=(login||board).querySelector('[role=status]')
  const problem=e=>{if(!signal.aborted)status.textContent=e instanceof TypeError?'Connection interrupted. Check your internet and try again.':e.message}
  async function api(action,payload={}){
-   if(browserDemo){
-    try{return await demoPortal(action,payload)}
-    catch(error){if(board&&error.signedOut){clearBoard();classroomLink(false)}throw error}
-   }
    const response=await fetch('/api/'+action,{signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
    if(!response.headers.get('content-type')?.includes('application/json'))throw Error('The academy portal server is required for sign-in.')
    const data=await response.json()
@@ -405,12 +422,11 @@ function setupPortal(){
   current=null
   el('#board').hidden=true;el('#logout').hidden=true;el('#signed-out').hidden=false
   el('#assign').reset();el('#assign-result').textContent=''
-  el('#tasks').replaceChildren();el('#student').replaceChildren()
+  el('#lesson-list').replaceChildren();el('#tasks').replaceChildren();el('#student').replaceChildren()
   el('.dashboard h1').textContent='My classroom'
  }
  if(login){
   const role=login.dataset.role
-  if(browserDemo)el('.login-form .help').textContent='Practice account only. Homework stays in this browser. Do not enter personal information.'
   login.onsubmit=async e=>{
    e.preventDefault()
    if(login.hasAttribute('aria-busy'))return
@@ -422,18 +438,39 @@ function setupPortal(){
     location.replace('/dashboard')
    }catch(err){problem(err);login.removeAttribute('aria-busy')}
   }
-  if(el('#demo'))el('#demo').onclick=()=>{
-    el('#password').value=role==='student'?'Learn-Demo-27':'Tutor-Demo-27'
-    el('#email').value=role+'@example.test'
-    login.requestSubmit()
-  }
   return
  }
  let current
  const render=data=>{
    if(signal.aborted)return
    current=data
-   const {user,students,tasks}=data
+   const {user,students,tasks,lessons}=data
+   const list=el('#lesson-list')
+   list.replaceChildren()
+   if(lessons.length){
+    const heading=document.createElement('h2')
+    heading.textContent='Upcoming classes'
+    list.append(heading)
+    for(const lesson of lessons){
+     const row=document.createElement('div')
+     row.className='portal-lesson'
+     const title=document.createElement('strong')
+     title.textContent=lesson.course+' · '+lesson.name
+     const info=document.createElement('p')
+     info.textContent=new Date(lesson.starts).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+' local time · '+lesson.minutes+' min'
+     row.append(title,info)
+     if(lesson.meeting){
+      const link=document.createElement('a')
+      link.href=lesson.meeting
+      link.target='_blank'
+      link.rel='noopener noreferrer'
+      link.className='text-link'
+      link.textContent='Join lesson'
+      row.append(link)
+     }
+     list.append(row)
+    }
+   }
    classroomLink(true)
    const teacher=user.role==='teacher'
    el('#board').hidden=false;el('#logout').hidden=false;el('#signed-out').hidden=true
