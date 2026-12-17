@@ -47,7 +47,7 @@ ${quran.slice(quran.indexOf('# PLEASE'))}
  ${action('study-a-child-s-first-noorani-qaida.html','A five-minute activity for parents')}</div></div>
  </section>
  <section class="wrap block local-story">
- ${photo('study-copy.jpg','A copy of the Quran resting on a carved wooden stand','story')}
+ ${photo('story','A copy of the Quran resting on a carved wooden stand')}
  <div>${label(esc(site.city))}<h2>Meet Taleem Ul Quraan wl Hadees Academy</h2>
  <p>Our online Quran academy teaches children and adults one to one. In your first call, bring the last page you studied, even if it’s been years. If you’re beginning today, tell us which letters look familiar.</p>
  <p>Parents can sit in for the first lesson. Ask the teacher to show you one word to revisit and how to prompt your child without giving away the answer.</p>

@@ -1,8 +1,9 @@
+import {PHASE_DEVELOPMENT_SERVER,PHASE_PRODUCTION_BUILD} from 'next/constants.js'
+
 /** @type {import('next').NextConfig} */
 const config={
   poweredByHeader:false,
   devIndicators:false,
-  images:{formats:['image/webp'],deviceSizes:[360,480,640,750,828,960,1080,1200,1536]},
   async redirects(){
     return [
       {source:'/index.html',destination:'/',permanent:true},
@@ -17,8 +18,15 @@ const config={
         {key:'Content-Security-Policy',value:"frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"}
       ]},
       {source:'/assets/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},
+      {source:'/assets/photos/:path*',headers:[{key:'Cache-Control',value:'public, max-age=31536000, immutable'}]},
       {source:'/assets/fonts/:path*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=604800'}]}
     ]
   }
 }
-export default config
+export default async function configure(phase){
+  if(phase===PHASE_PRODUCTION_BUILD||phase===PHASE_DEVELOPMENT_SERVER){
+    const {prepareImages}=await import('./scripts/prepare-images.mjs')
+    await prepareImages()
+  }
+  return config
+}

@@ -1,16 +1,18 @@
 'use client'
 import {useEffect} from 'react'
+import {useRouter} from 'next/navigation'
 
 export default function PageTools({slug}){
+ const router=useRouter()
  useEffect(()=>{
   const controller=new AbortController()
-  activate(controller.signal)
+  activate(controller.signal,router)
   return ()=>controller.abort()
- },[slug])
+ },[slug,router])
  return null
 }
 
-function activate(signal){
+function activate(signal,router){
 const listen=(target,event,fn)=>target.addEventListener(event,fn,{signal})
 const root=document.querySelector('main')
 const el=s=>root.querySelector(s)
@@ -297,7 +299,7 @@ if(reader){
  size(0)
  el('#smaller').onclick=()=>size(-2)
  el('#larger').onclick=()=>size(2)
- el('#juz-select').onchange=e=>location.assign(e.target.value)
+ el('#juz-select').onchange=e=>router.push(e.target.value)
  const picker=el('#ayah-select')
  picker.onchange=()=>location.hash='v'+picker.value.replace(':','-')
  const sync=()=>{

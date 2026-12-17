@@ -14,10 +14,11 @@
   --ease-out:cubic-bezier(.2,.7,.25,1);
 }
 * { box-sizing:border-box }
-html { scroll-behavior:smooth; scroll-padding-top:var(--header) }
+html { scroll-behavior:smooth; scroll-padding-top:var(--header); scrollbar-gutter:stable }
 body { margin:0; font:16px/1.65 "DM Sans",Arial,sans-serif; color:var(--text); background:white }
 body,button,select,textarea { -webkit-font-smoothing:antialiased }
 img { display:block; max-width:100%; height:auto }
+main img[srcset] { background-size:cover; background-position:var(--crop,center); object-position:var(--crop,center) }
 a,button,summary { color:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent }
 button,select,textarea { font:inherit; color:inherit }
 button { padding:0; background:none; border:0 }
@@ -79,7 +80,10 @@ header nav a { display:block; padding-block:12px; position:relative }
 nav [aria-current]::after { content:""; position:absolute; left:0; right:0; bottom:4px; background:var(--gold); height:2px; border-radius:4px }
 .chevron { width:16px; height:16px; stroke-width:2.2 }
 [aria-expanded="true"] .chevron { transform:rotate(180deg) }
-.contact { height:47px; padding-inline:22px; gap:9px; font-size:15px }
+/* Both labels share a grid cell so changing routes never resizes the header button. */
+.contact { display:inline-grid; height:47px; padding-inline:22px; gap:9px; font-size:15px }
+.contact>span { grid-area:1/1; display:flex; align-items:center; justify-content:center; gap:inherit }
+.contact>span[aria-hidden="true"] { visibility:hidden }
 .toggle { display:none }
 /* The image stays anchored to the right while its pale wall blends into the copy. */
 .about::before,#contact::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none }
@@ -629,7 +633,7 @@ form.exercise textarea { margin-top:6px }
  width:69%;
  max-width:none;
  object-fit:cover;
- object-position:54% 49%;
+ --crop:54% 49%;
  mask-image:linear-gradient(to bottom,#0001,#0003 50px,#000 148px),linear-gradient(to right,transparent 59%,#000 82%);
  z-index:-3;
 }
@@ -656,7 +660,7 @@ form.exercise textarea { margin-top:6px }
 .opening .intro { text-wrap:pretty }
 .opening .primary { gap:18px }
 .opening .btn,.header-inner .contact,.featured-courses .btn,#contact .btn { border-radius:99px }
-.opening .btn,.home-contact { transition:background-color .2s,box-shadow .2s,transform .2s }
+.opening .btn,.header-inner .contact { transition:background-color .2s,box-shadow .2s,transform .2s }
 .opening .outline { background:#fffdf88c }
 .opening .outline:hover { background:#fff }
 .featured-courses { padding-block:clamp(46px,4.2vw,76px) }
@@ -667,29 +671,29 @@ form.exercise textarea { margin-top:6px }
 .featured-courses article:nth-child(4) { --paper:#f2f7f9 }
 .course-art { position:relative; overflow:hidden; aspect-ratio:1.23; width:min(94%,225px); margin:0 auto 18px; mix-blend-mode:multiply }
 /* Each card shows one quadrant of a shared responsive image. */
-.course-art img { position:absolute; top:0; width:200%; max-width:none; height:100%; object-fit:cover; object-position:50% 15% }
+.course-art img { position:absolute; top:0; width:200%; max-width:none; height:100%; object-fit:cover; --crop:50% 15% }
 .featured-courses article:nth-child(even) .course-art img { right:0 }
-.featured-courses article:nth-child(2) .course-art img { object-position:50% 10% }
-.featured-courses article:nth-child(3) .course-art img { object-position:50% 91% }
-.featured-courses article:nth-child(4) .course-art img { object-position:50% 89% }
+.featured-courses article:nth-child(2) .course-art img { --crop:50% 10% }
+.featured-courses article:nth-child(3) .course-art img { --crop:50% 91% }
+.featured-courses article:nth-child(4) .course-art img { --crop:50% 89% }
 .featured-courses article:is(:hover,:focus-within) { border-color:#b5c8b7; box-shadow:0 10px 22px #0b41390f }
 .featured-courses article:is(:hover,:focus-within) .arrow { transform:translateX(4px) }
 .course-paths { margin-top:35px; display:flex; align-items:center; justify-content:center; gap:32px }
 .course-paths .btn { height:48px }
 .course-paths .chevron { width:17px }
 @media (min-width:1800px) {
- .lesson-photo { width:calc(50% + 340px); object-position:50% 12% }
+ .lesson-photo { width:calc(50% + 340px); --crop:50% 12% }
 }
 @media (max-width:1180px) {
  .opening { min-height:calc(var(--header) + 515px) }
- .lesson-photo { width:66%; object-position:47% 50% }
+ .lesson-photo { width:66%; --crop:47% 50% }
  .opening .btn { padding-inline:21px; height:52px }
  .course-art { max-width:185px }
 }
 @media (min-width:741px) and (max-width:980px) {
  .opening { min-height:calc(var(--header) + 465px) }
  .opening-text { padding-block:46px }
- .lesson-photo { width:65%; top:34px; height:calc(100% - 34px); object-position:45% 50%; mask-image:linear-gradient(to bottom,transparent,#0004 28px,#000 92px) }
+ .lesson-photo { width:65%; top:34px; height:calc(100% - 34px); --crop:45% 50%; mask-image:linear-gradient(to bottom,transparent,#0004 28px,#000 92px) }
  .opening::before { background:linear-gradient(90deg,var(--cream) 35%,#fcfaf3f5 44%,#fcfaf399 52%,transparent 66%) }
  .opening .btn { font-size:14px; height:48px; padding-inline:15px; gap:8px }
  .opening h1 { font-size:6vw }
@@ -710,7 +714,7 @@ form.exercise textarea { margin-top:6px }
    max-width:none;
    height:100%;
    object-fit:cover;
-   object-position:left top;
+   --crop:left top;
    opacity:.24;
    mask-image:linear-gradient(transparent,#000 20%,#000 65%,transparent);
  }
@@ -1087,7 +1091,7 @@ form.exercise #reveal { position:absolute; inset:8px 3px 2px auto; width:68px; c
   }
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .opening .primary:hover:not(:active),.home-contact:hover:not(:active) { transform:translateY(-2px) }
+  .opening .primary:hover:not(:active) { transform:translateY(-2px) }
   .featured-courses article { transition:transform .22s var(--ease-out),box-shadow .22s,border-color .22s }
   .featured-courses article:is(:hover,:focus-within) { transform:translateY(-3px) }
 }

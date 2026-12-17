@@ -21,6 +21,8 @@ npm run verify
 npm start
 ```
 
+The development server and production build generate responsive WebP files from the original photos in `public/assets`. Restart development or rebuild after replacing an original. The generated files in `public/assets/photos` and `lib/photos.generated.json` stay out of Git. Deployments generate their own copies.
+
 Windows users can also run `Start-Academy.cmd` to start the existing production build on [the local preview](http://127.0.0.1:3000). Rebuild after changing content. The verification script checks the 247 reference paths, the public directory, unique study exercises, generated page titles, headings, links, fragments, structured data, sitemap entries and the Arabic text of the 30 Juz and the read-along.
 
 ## Academy administration

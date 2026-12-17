@@ -6,13 +6,12 @@ import {Brand,Icon,MenuLinks} from './Brand'
 import MenuGrid from './MenuGrid'
 
 function NavLink(props){
- const [intent,setIntent]=useState(false)
- const prepare=()=>setIntent(true)
- return <Link {...props} prefetch={intent?null:false} onMouseEnter={prepare} onFocus={prepare}/>
+ return <Link {...props} prefetch={false}/>
 }
 
 export default function Header({courses,resources,accounts}){
  const pathname=usePathname()
+ const home=pathname==='/'
  const [expanded,expand]=useState(false)
  const [menu,show]=useState('')
  const root=useRef(null)
@@ -130,11 +129,13 @@ export default function Header({courses,resources,accounts}){
      <NavLink href="/admissions" aria-current={active('/admissions')}>Pricing</NavLink>
      {gridMenu('resources','Resources',resources)}
      {dropdown('Login',signedIn?[['dashboard','My classroom'],...accounts]:accounts)}
-     <NavLink href="/contact" className={'mobile-contact'+(pathname==='/'?' mobile-trial':'')}>Contact us</NavLink>
+     <NavLink href="/contact" className={'mobile-contact'+(home?' mobile-trial':'')}>Contact us</NavLink>
      <NavLink href="/free-trial" className="mobile-contact mobile-trial">Free trial</NavLink>
    </nav>
-   {pathname==='/' ? <NavLink key="contact" className="btn primary contact home-contact" href="/contact"><Icon name="chat"/>Contact us</NavLink>
-    : <NavLink key="trial" className="btn primary contact" href="/free-trial">Free trial <Icon name="arrow"/></NavLink>}
+   <NavLink className={'btn primary contact'+(home?' home-contact':'')} href={home?'/contact':'/free-trial'}>
+     <span aria-hidden={!home}><Icon name="chat"/>Contact us</span>
+     <span aria-hidden={home}>Free trial <Icon name="arrow"/></span>
+   </NavLink>
    <button className="toggle" type="button" ref={burger} aria-label="Navigation menu" aria-expanded={expanded} aria-controls="nav"
      onClick={()=>expand(!expanded)} onKeyDown={e=>{if(e.key==='Tab'&&!e.shiftKey&&expanded){e.preventDefault();root.current.querySelector('nav a').focus()}}}>
      <span/><span/><span/>

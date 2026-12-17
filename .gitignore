@@ -1,4 +1,6 @@
 .next/
+public/assets/photos/
+lib/photos.generated.json
 node_modules/
 .vercel/
 .env*
