@@ -210,28 +210,40 @@ function setupEnquiry(form) {
   }
   const send=field('direct-send'),result=field('direct-result')
   const sender=field('sender-name'),contact=field('sender-email')
-  sender.required=contact.required=true
-  listen(send,'click',async()=>{
-    if(!sender.reportValidity()||!contact.reportValidity())return
-    const payload={action:'submit',name:sender.value,contact:contact.value,topic:purpose.value,message:draft.value,website:field('sender-website').value}
+  let sending=false
+  const enquiryData=()=>({action:'submit',name:sender.value,contact:contact.value,topic:purpose.value,message:draft.value,website:field('sender-website').value})
+  listen(field('send-enquiry'),'submit',async event=>{
+    event.preventDefault()
+    if(sending||send.disabled)return
+    if(!sender.value.trim()){result.textContent='Enter your name.';sender.focus();return}
+    const body=JSON.stringify(enquiryData())
+    sending=true
     send.disabled=true
     result.textContent='Sending…'
     try{
-      const response=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal})
-      const data=await response.json()
-      if(!response.ok)throw Error(data.error)
-      result.textContent='Your enquiry was received. The academy can reply by email.'
-      send.textContent='Sent'
-    }catch(e){
-      send.disabled=false
-      result.textContent=e.message+' You can also use Messenger.'
+      const response=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body,signal})
+      const data=await response.json().catch(()=>null)
+      if(!response.ok||!data?.received){
+        result.textContent=(response.status<500&&data?.error||'We couldn’t send your enquiry. Please try again.')+' You can also use Messenger.'
+      }else if(body!==JSON.stringify(enquiryData())){
+        result.textContent='Your original enquiry was received. Your latest edits have not been sent.'
+      }else{
+        result.textContent='Your enquiry was received. The academy can reply by email.'
+        send.textContent='Sent'
+      }
+    }catch{
+      if(!signal.aborted)result.textContent='We couldn’t confirm delivery. Check your connection or contact us on Messenger.'
+    }finally{
+      sending=false
+      send.disabled=send.textContent==='Sent'
     }
   })
-  listen(form,'input',()=>{
-    if(send.textContent==='Sent'){send.disabled=false;send.textContent='Send enquiry';result.textContent=''}
-  })
-  listen(form,'input', compose);
-  listen(form,'change', compose);
+  function changed(event){
+    if(!sending){send.disabled=false;send.textContent='Send enquiry';result.textContent=''}
+    if(!event.target.closest('#send-enquiry'))compose()
+  }
+  listen(form,'input',changed)
+  listen(form,'change',changed)
   listen(copy,'click', async () => {
     try {
       await navigator.clipboard.writeText(draft.value);
@@ -354,10 +366,14 @@ if(el('#notes-search')){
   saved.parentElement.hidden=!own&&!cards.some(hasNote)
   saved.setAttribute('aria-pressed',String(own))
   saved.textContent=own?'Browse all notes':'Show my saved notes'
-  el('.guide-index').hidden=!!search||own
-  el('.filters').hidden=own
+  el('.blog-picks').hidden=!!search||own
+  el('.filters').hidden=!!search||own
   let total=0
-  for(const card of cards)card.hidden=(own&&!hasNote(card))||!search.split(/\s+/).every(term=>card.textContent.toLowerCase().includes(term))||++total>limit
+  const words=search.split(/\s+/)
+  for(const card of cards){
+   const text=(card.textContent+' '+(card.dataset.keywords||'')).toLowerCase()
+   card.hidden=(own&&!hasNote(card))||!words.every(term=>text.includes(term))||++total>limit
+  }
   more.hidden=total<=limit
   input.nextElementSibling.textContent=total?`Showing ${Math.min(limit,total)} of ${total} notes`:own&&!search?'No saved notes on this browser yet. Open a study note and save a reflection.':'No matching notes. Try a different word.'
  }
@@ -389,6 +405,7 @@ function classroomLink(show){
   if(show)sessionStorage.setItem('classroom','1')
   else sessionStorage.removeItem('classroom')
  }catch{}
+ window.dispatchEvent(new CustomEvent('classroom-access',{detail:show}))
 }
 if(el('#reveal'))el('#reveal').onclick=()=>{
  const show=el('#password').type==='password'
@@ -400,19 +417,28 @@ const login=el('.login-form'),board=el('.dashboard')
 if(login||board)setupPortal()
 function setupPortal(){
  const status=(login||board).querySelector('[role=status]')
- const problem=e=>{if(!signal.aborted)status.textContent=e instanceof TypeError?'Connection interrupted. Check your internet and try again.':e.message}
+ const problem=e=>{
+   if(signal.aborted)return
+   status.textContent=e instanceof TypeError?'Connection interrupted. Check your internet and try again.':e.message
+   if(board&&!current)retry.hidden=e.status===401
+ }
+ let current,expiryTimer
+ const retry=el('#retry-session')
  async function api(action,payload={}){
    const response=await fetch('/api/'+action,{signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-   if(!response.headers.get('content-type')?.includes('application/json'))throw Error('The academy portal server is required for sign-in.')
+   if(!response.headers.get('content-type')?.includes('application/json'))throw Error('The classroom is temporarily unavailable. Please try again.')
    const data=await response.json()
    if(!response.ok){
     if(response.status===401&&board){clearBoard();classroomLink(false)}
-    throw Error(data.error)
+    throw Object.assign(Error(data.error),{status:response.status})
    }
+   if(Number.isFinite(data.sessionMs))data.expiresAt=Date.now()+data.sessionMs
    return data
  }
  function clearBoard(){
+  clearTimeout(expiryTimer)
   current=null
+  status.textContent='Sign in to continue.'
   el('#board').hidden=true;el('#logout').hidden=true;el('#signed-out').hidden=false
   el('#assign').reset();el('#assign-result').textContent=''
   el('#lesson-list').replaceChildren();el('#tasks').replaceChildren();el('#student').replaceChildren()
@@ -433,10 +459,14 @@ function setupPortal(){
   }
   return
  }
- let current
  const render=data=>{
    if(signal.aborted)return
    current=data
+   retry.hidden=true
+   clearTimeout(expiryTimer)
+   const remaining=data.expiresAt-Date.now()
+   if(remaining<=0){clearBoard();classroomLink(false);return}
+   if(Number.isFinite(remaining))expiryTimer=setTimeout(()=>{clearBoard();classroomLink(false)},remaining)
    const {user,students,tasks,lessons}=data
    const list=el('#lesson-list')
    list.replaceChildren()
@@ -473,7 +503,8 @@ function setupPortal(){
    const last=el('#student').value
    el('#student').replaceChildren(...students.map(s=>new Option(s.name,s.id)))
    if(students.some(s=>String(s.id)===last))el('#student').value=last
-   if(teacher&&!students.length)el('#assign-result').textContent='No learners are assigned to this account yet.'
+   el('#assign button').disabled=!students.length
+   el('#assign-result').textContent=teacher&&!students.length?'No learners are assigned to this account yet.':''
    const box=el('#tasks');box.replaceChildren()
    if(!tasks.length)box.textContent='No assignments yet.'
    const filter=el('#task-filter').value
@@ -491,7 +522,11 @@ function setupPortal(){
      if(!teacher){
        const b=document.createElement('button')
        b.className='text-link';b.textContent=t.done?'Mark incomplete':'Mark complete'
-       b.onclick=()=>api('complete',{id:t.id,done:!t.done}).then(render).catch(problem)
+       b.onclick=async()=>{
+         b.disabled=true
+         try{render(await api('complete',{id:t.id,done:!t.done}))}
+         catch(err){b.disabled=false;problem(err)}
+       }
        item.append(b)
      }
      box.append(item)
@@ -510,7 +545,7 @@ function setupPortal(){
    const saved=await api('assign',{student:+el('#student').value,task:el('#task').value,due:el('#due').value})
    el('#task').value='';el('#due').value='';el('#task-filter').value='all';render(saved)
    feedback.textContent='Assigned to '+name+'.'
-  }catch(err){problem(err);feedback.textContent=status.textContent}finally{submit.disabled=false}
+  }catch(err){problem(err);feedback.textContent=status.textContent}finally{submit.disabled=!current?.students.length}
  }
  el('#logout').onclick=()=>api('logout').then(()=>{classroomLink(false);location.replace('/')}).catch(problem)
  const reload=document.createElement('button')
@@ -519,7 +554,14 @@ function setupPortal(){
  el('#tasks').after(reload)
  signal.addEventListener('abort',()=>reload.remove(),{once:true})
  reload.onclick=()=>refresh()
- const refresh=()=>api('me').then(render).catch(problem)
+ const refresh=async()=>{
+  if(retry.disabled)return
+  retry.disabled=reload.disabled=true
+  try{render(await api('me'))}catch(err){problem(err)}
+  finally{retry.disabled=reload.disabled=false}
+ }
+ listen(retry,'click',refresh)
+ signal.addEventListener('abort',()=>clearTimeout(expiryTimer),{once:true})
  refresh()
  listen(window,'pageshow',e=>{if(e.persisted)refresh()})
  listen(window,'pagehide',clearBoard)
@@ -535,7 +577,7 @@ if(library){
  const input=el('#surah-search'),chapters=all('#chapter-list a'),parts=all('#parts-list a')
  const buttons=all('.browse-mode button'),notice=el('.finder-result')
  const starts=library.dataset.starts.split(',').map(pair=>pair.split(':').map(Number))
- const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^(surah?|chapter|juz)\s*/,'').trim()
+ const clean=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/^(surah?|chapter|juz|سورة|سورہ|الجزء|جزء)\s*/,'')
  const fold=s=>clean(s).replace(/[^a-z0-9\u0621-\u064a]/g,'').replace(/ee/g,'i').replace(/oo/g,'u').replace(/([a-z])\1/g,'$1').replace(/h$/,'')
  const names=chapters.map((a,i)=>[a.querySelector('strong').textContent,a.querySelector('bdi').textContent,a.dataset.name,({1:'Fatiha',2:'Baqarah',18:'Kahf',36:'Yaseen',55:'Rahman',56:'Waqiah',67:'Mulk',112:'Ikhlas'})[i+1]||''].map(fold))
  let mode=0

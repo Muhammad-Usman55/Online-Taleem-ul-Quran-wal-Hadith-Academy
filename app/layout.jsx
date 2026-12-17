@@ -3,7 +3,7 @@ import {join} from 'node:path'
 import SiteFrame from '../components/SiteFrame'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
-import {base,site} from '../lib/site.mjs'
+import {base,brand,site} from '../lib/site.mjs'
 import {explore,portals} from '../lib/catalog.mjs'
 import {imageHints} from '../lib/photos.mjs'
 import './globals.css'
@@ -19,7 +19,7 @@ export default function RootLayout({children}){
  <body id="top">
   <a className="skip" href="#main">Skip to content</a>
   <div aria-hidden="true" dangerouslySetInnerHTML={{__html:symbols}}/>
-  <SiteFrame imageHints={imageHints} top={<Header courses={site.courses.map(c=>[c.slug,c.name])} resources={explore} accounts={portals}/>} bottom={<Footer/>}>
+  <SiteFrame imageHints={imageHints} top={<Header brand={brand} courses={site.courses.map(c=>[c.slug,c.name])} resources={explore} accounts={portals}/>} bottom={<Footer/>}>
   {children}
   </SiteFrame>
  </body></html>

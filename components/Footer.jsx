@@ -1,7 +1,7 @@
 import {Brand,Icon,MenuLinks} from './Brand'
 import FooterGroup from './FooterGroup'
 import {legal,portals} from '../lib/catalog.mjs'
-import {site,phone,displayPhone} from '../lib/site.mjs'
+import {brand,site,phone,displayPhone} from '../lib/site.mjs'
 
 const groups = [
   ['Courses', [
@@ -30,7 +30,7 @@ export default function Footer(){
     <footer className="site-end">
       <div className="wrap footer-main">
         <div className="footer-identity">
-          <Brand/>
+          <Brand brand={brand}/>
           <p>One-to-one online Quran, Arabic and Islamic studies classes for children and adults.</p>
           <div className="footer-details">
             <span className="footer-location">

@@ -42,7 +42,7 @@ export default function library({notes:entries,guides,read,esc,feature,page,butt
   page(filename(i),`Read Juz ${i+1} in Arabic`, `Read Juz ${i+1} from ${range}. Change the Arabic font size, jump to a verse and save your place.`,
   `<div class="wrap reader">
     ${action('read-quran.html','All Surahs & Juz')}<h1>Juz ${i+1}</h1><p>${esc(range)}</p>${credit}
-    <div class="reader-bar interactive">${group}${chooser}<button type="button" id="smaller" aria-label="Smaller Arabic text">A−</button><button type="button" id="larger" aria-label="Larger Arabic text">A+</button></div>
+    <div class="reader-bar interactive">${group}${chooser}<button type="button" id="smaller" aria-label="A− Decrease Arabic text size">A−</button><button type="button" id="larger" aria-label="A+ Increase Arabic text size">A+</button></div>
     <div class="reader-notice" role="status"></div>
     <!--\n${copyright}\n-->
     ${chunk.map(([s,v,txt],n)=>`${n===0||+v===1?`<h2>${esc(chapters[+s-1][3])} <bdi lang="ar" dir="rtl">${names[+s-1][1]}</bdi></h2>`:''}
@@ -68,6 +68,7 @@ export default function library({notes:entries,guides,read,esc,feature,page,butt
    return action(filename(juz)+'.html#v'+ref.replace(':','-'),'Read '+verseName(ref))
  }
  const categories={
+  P:['Wudu and Salah',1,3,'Learn how to make Wudu and perform the five daily prayers. Start with the full Namaz guide or choose the prayer you want to learn.'],
   K:['Islamic knowledge',5,3,'Describe the situation in your own words, then write down which point needs clarification from a teacher.'],
   C:['Online classes',2,1,'Before the call, choose one question for the tutor. Afterwards, note the reply and decide whether the arrangement fits your week.'],
   M:['Memorisation',2,2,'Use a short passage you have already studied. Keep a record of where you needed help and repeat the same check tomorrow.'],
@@ -87,11 +88,25 @@ export default function library({notes:entries,guides,read,esc,feature,page,butt
  const noteName=t=>'study-'+slug(t)
  const cats=`<div class="filters">${links([['blog','All notes'],...topics.map(([k,[n]])=>[catName(k),n])])}</div>`
  const guideList=Object.entries(guides)
+ const noteTitles=new Map(entries.map(([,title])=>[noteName(title),title]))
  for(const [id] of guideList)if(!entries.some(e=>noteName(e[1])===id))throw Error('Unknown guide '+id)
- const featured=`<section class="guide-index"><h2>Practical guides for home study</h2><div>${guideList.map(([id,g])=>action(id+'.html',g.title)).join('')}</div></section>`
- const list=items=>`<div class="notes-grid">${items.map(([k,t,idea])=>`<a href="${noteName(t)}.html"><small>${categories[k][0]}</small><h2>${esc(guides[noteName(t)]?.title||t)}</h2><p>${esc(guides[noteName(t)]?.description||idea)}</p><span>Read ${guides[noteName(t)]?'guide':'study note'} ${arrow}</span></a>`).join('')}</div>`
- page('blog','Quran & Islamic Studies Blog','Explore short study notes, reflection questions and practice ideas for Quran learners and families.',
- `${feature('Study blog','Notes for <em>learners</em>','Browse a topic or search our library of short activities for your next lesson.',`<div class="search interactive"><label for="notes-search">Search study notes</label><input id="notes-search" type="search" placeholder="Try Hifz, Ramadan or reading"><span role="status"></span></div>`)}
+ const prayerLinks=current=>`<nav class="prayer-links" aria-label="Five daily prayers">
+   ${guideList.filter(([,g])=>g.prayer).map(([id,g])=>`<a href="${id}.html"${id===current?' aria-current="page"':''}><small>${esc(g.time)}</small><strong>${esc(g.prayer)}</strong><span>${g.units} fard rak‘ahs</span></a>`).join('')}
+ </nav>`
+ const featured=`<div class="blog-picks">
+  <section class="guide-index"><h2>Quran learning guides</h2><div>${guideList.filter(([,g])=>g.targetKeyword).map(([id,g])=>action(id+'.html',esc(g.title))).join('')}</div></section>
+  <section class="worship-index"><h2>Guides to worship</h2>
+   <div>${guideList.filter(([,g])=>g.short).map(([id,g])=>action(id+'.html',g.name)).join('')}</div>
+   ${prayerLinks()}
+  </section>
+  <section class="guide-index"><h2>Practical guides for home study</h2><div>${guideList.filter(([,g])=>!g.category).map(([id,g])=>action(id+'.html',g.title)).join('')}</div></section>
+ </div>`
+ const list=items=>`<div class="notes-grid">${items.map(([k,t,idea])=>{
+  const id=noteName(t),g=guides[id],keywords=g?.targetKeyword||g?.keywords
+  return `<a href="${id}.html"${keywords?' data-keywords="'+esc(keywords)+'"':''}><small>${categories[k][0]}</small><h2>${esc(g?.title||t)}</h2><p>${esc(g?.description||idea)}</p><span>Read ${g?'guide':'study note'} ${arrow}</span></a>`
+ }).join('')}</div>`
+ page('blog','Quran & Islamic Studies Blog','Learn Quran online with practical guides to reading, Tajweed, Hifz and choosing a teacher. Explore step-by-step lessons on Hajj, Wudu and daily prayers.',
+ `${feature('Study blog','Quran &amp; <em>Islamic studies</em>','Plan your first Quran lesson, practise Tajweed at home or explore the steps of Hajj, Wudu and Salah.',`<div class="search interactive"><label for="notes-search">Search guides and study notes</label><input id="notes-search" type="search" placeholder="Try Tajweed, Hifz or Wudu"><span role="status"></span></div>`)}
  <div class="wrap collection"><div class="saved-notes interactive" hidden><button class="btn outline" type="button" id="my-notes" aria-pressed="false">Show my saved notes</button></div>${featured}${cats}${list(entries)}<button class="btn outline more" id="show-notes" hidden>Show more notes</button></div>`,'Blog')
  for(const [key,[name,count,course,task]] of topics){
    const items=entries.filter(e=>e[0]===key)
@@ -107,11 +122,18 @@ export default function library({notes:entries,guides,read,esc,feature,page,butt
     const id=noteName(title)
     const guide=guides[id], recommended=courses[guide?.course??course]
     if(!guide&&(!example||!exercise))throw Error('Incomplete study activity '+id)
-    const examples=guide?.sections.map(([heading,...paras],index)=>`<h2>${esc(heading)}</h2>${index===1&&id==='study-a-child-s-first-noorani-qaida'?'<div class="demonstration" lang="ar" dir="rtl">بَ &emsp; بِ &emsp; بُ</div>':''}${paras.map(p=>'<p>'+esc(p)+'</p>').join('')}`).join('')
-    const further=guide?guideList.filter(([s])=>s!==id).sort(([,a],[,b])=>Number(b.course===guide.course)-Number(a.course===guide.course)).slice(0,2).map(([s,g])=>action(s+'.html',g.title)).join(''):action(items.length===1?'blog.html':noteName(related[1])+'.html',items.length===1?'Other notes':related[1])
+    const examples=guide?.sections.map(([heading,...paras],index)=>`<h2${guide.category?' id="step-'+(index+1)+'"':''}>${esc(heading)}</h2>${index===1&&id==='study-a-child-s-first-noorani-qaida'?'<div class="demonstration" lang="ar" dir="rtl">بَ &emsp; بِ &emsp; بُ</div>':''}${paras.map(p=>'<p>'+esc(p)+'</p>').join('')}`).join('')
+    const introLinks=guide?.prayer?`<div class="prayer-basics"><p>These steps describe the fard prayer for a person praying alone. Follow the imam in congregation. For the words and movements of each unit, start with the full prayer guide.</p>${action('study-how-to-pray-namaz.html#step-1','Learn the words and movements')}</div>`:guide?.short==='Namaz'?prayerLinks(id):''
+    const contents=guide?.short||guide?.targetKeyword?`<details class="guide-contents"><summary>In this guide ${arrow}</summary>${guide.sections.map(([heading],n)=>action('#step-'+(n+1),esc(heading))).join('')}</details>`:''
+    const sources=guide?.sources?`<section class="guide-sources"><h2>Sources and further study</h2>${guide.sources.map(([href,text])=>action(href,text)).join('')}</section>`:''
+    const furtherIds=guide?.related??(guide
+     ? guideList.filter(([s,g])=>s!==id&&!g.category).sort(([,a],[,b])=>Number(b.course===guide.course)-Number(a.course===guide.course)).slice(0,2).map(([s])=>s)
+     : [items.length===1?'blog':noteName(related[1])])
+    const further=furtherIds.map(s=>action(s+'.html',esc(guides[s]?.title||noteTitles.get(s)||'Other notes'))).join('')
     page(id,guide?.title||title,guide?.description||idea,`<section class="wrap block study">
       <div>${action(catName(key)+'.html',name)}<h1>${esc(guide?.title||title)}</h1>
-      <p class="lead">${esc(idea)}</p>${examples||'<h2>'+esc(example)+'</h2><p>'+esc(exercise)+'</p>'}${readingLink(id)}
+      <p class="lead">${esc(idea)}</p>${introLinks}${contents}${examples||'<h2>'+esc(example)+'</h2><p>'+esc(exercise)+'</p>'}${readingLink(id)}${guide?.tool?action(...guide.tool):''}
+      ${guide?.prayer?'<h2>The five daily prayers</h2>'+prayerLinks(id):''}${sources}
       <div class="reflect"><h2>${esc(q)}</h2>
       <div class="interactive"><label for="reflection">Personal notes on this browser</label><textarea id="reflection" maxlength="2000" rows="4" placeholder="Write your thoughts here"></textarea>
       <div class="note-controls"><button class="text-link" id="save-note">Save note</button>${action('blog.html?saved=1','My saved notes')}</div><span role="status"></span></div></div></div>

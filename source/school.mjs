@@ -48,7 +48,7 @@ ${quran.slice(quran.indexOf('# PLEASE'))}
  </section>
  <section class="wrap block local-story">
  ${photo('story','A copy of the Quran resting on a carved wooden stand')}
- <div>${label(esc(site.city))}<h2>Meet Taleem Ul Quraan wl Hadees Academy</h2>
+ <div>${label(esc(site.city))}<h2>Meet ${esc(site.name)}</h2>
  <p>Our online Quran academy teaches children and adults one to one. In your first call, bring the last page you studied, even if it’s been years. If you’re beginning today, tell us which letters look familiar.</p>
  <p>Parents can sit in for the first lesson. Ask the teacher to show you one word to revisit and how to prompt your child without giving away the answer.</p>
  <div class="route-links">${action('teachers.html','Choosing a teacher')}${action('female-teachers.html','Request a female teacher')}</div>
@@ -73,8 +73,13 @@ ${quran.slice(quran.indexOf('# PLEASE'))}
  </div></div></section>
  <section class="wrap block split" id="faqs"><div>${label('Before you enrol')}<h2>Questions from families</h2>${action('faqs.html','All questions')}</div><div>${faqList([questions[0][1][1],questions[0][1][2],questions[1][1][0],questions[1][1][2],questions[2][1][0]])}</div></section>
  <section id="contact" class="center"><h2>Bring one question to your trial</h2><p>Ask us to listen to a few lines or help you choose a first lesson.</p>${button('free-trial.html','Request a free trial')}</section>`
- const groups=[['Reading & memorisation',[0,1,2,7]],['Arabic & understanding',[5,6,4,3]],['Children & families',[10,11]],['Advanced recitation',[8,9]]]
- const catalogue=groups.map(([title,ids])=>`<section class="course-set"><h2>${title}</h2><div>${ids.map(n=>{
+ const groups=[
+  ['Reading & memorisation',[0,1,2,7],'Try reading a line you have never memorised. If you pause to join letters, start with Qaida. If you can read the line but need help with the sounds, look at Tajweed. For Hifz, bring a passage you can already recite accurately.'],
+  ['Arabic & understanding',[5,6,4,3],'For everyday conversation, try Arabic Language. To understand how a sentence in a surah works, start with Quranic Arabic. Tafseer explores a passage in context, while Islamic Studies connects teachings to daily life.'],
+  ['Children & families',[10,11],'Choose Islamic Studies for stories, duas and everyday manners throughout the year. For a shorter routine around iftar, school and family visits, explore Ramadan for Kids.'],
+  ['Advanced recitation',[8,9],'Ten Qira’at focuses on transmitted readings. Ijazah Preparation helps you organise previous study and prepare for assessment. Ask about the supervising teacher and the narration you want to study.']
+ ]
+ const catalogue=groups.map(([title,ids,guide])=>`<section class="course-set"><div><h2>${title}</h2><p>${guide}</p></div><div>${ids.map(n=>{
  const c=courses[n]
  return `<a href="${c.slug}.html"><div><h3>${esc(c.name)}</h3><span>${esc(c.level)}</span></div><p>${esc(c.summary)}</p>${arrow}</a>`
  }).join('')}</div></section>`).join('')

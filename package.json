@@ -1,5 +1,5 @@
 {
-  "name": "taleem-ul-quraan",
+  "name": "al-bayan-quran-hadith-academy",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -9,7 +9,9 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "verify": "node scripts/verify.mjs",
+    "verify": "node scripts/verify.mjs && node --test scripts/office.test.mjs",
+    "supabase:setup": "node --env-file-if-exists=.env.local scripts/supabase.mjs setup",
+    "supabase:check": "node --env-file-if-exists=.env.local scripts/supabase.mjs check",
     "admin:setup": "node scripts/admin-setup.mjs",
     "account": "node --env-file-if-exists=.env.local scripts/account.mjs"
   },

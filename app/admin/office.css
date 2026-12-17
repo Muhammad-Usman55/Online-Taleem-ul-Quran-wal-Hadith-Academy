@@ -13,9 +13,9 @@
 .office .og { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
 .office h1,.office h2 { font:590 clamp(32px,3.3vw,50px)/1.12 var(--heading); color:inherit; letter-spacing:-.04em }
 .office button:disabled { cursor:default; opacity:.62 }
-.o-brand { display:flex; align-items:center; gap:11px; font:650 20px/1.15 var(--heading); letter-spacing:-.035em; white-space:nowrap }
+.o-brand { display:flex; align-items:center; gap:11px; font:650 25px/1.1 var(--heading); letter-spacing:-.035em; white-space:nowrap }
 .o-brand img { width:46px; background:var(--cream); border-radius:16px 16px 7px 7px; padding:4px }
-.o-brand small { display:block; color:#eed098; font:700 9px/1.4 'DM Sans',sans-serif; letter-spacing:.18em; margin-top:4px }
+.o-brand small { display:block; color:#eed098; font:700 9px/1.4 'DM Sans',sans-serif; text-transform:uppercase; letter-spacing:.1em; margin-top:4px }
 .o-link,.o-btn,.o-icon,.o-danger,.o-title { color:var(--pine); display:inline-flex; align-items:center; justify-content:center; font-weight:650; line-height:1.36; gap:9px }
 .o-link:hover,.o-title:hover,.o-danger:hover { text-decoration:underline; text-underline-offset:4px }
 .o-link .og { width:17px; height:17px }
@@ -31,8 +31,8 @@
 .o-intro::before,.o-welcome::after { content:""; position:absolute; inset:0; background:url(/assets/pattern.svg); opacity:.23; pointer-events:none; mask-image:linear-gradient(45deg,transparent 35%,black); z-index:-1 }
 .o-intro .o-kicker,.o-intro em { color:#f5d094 }
 .o-intro .o-link { color:#fff }
-.o-intro h1 { font-size:clamp(44px,5vw,84px) }
-.o-intro h1+p { margin-top:24px; max-width:34ch; color:#d9eae0; font-size:18px }
+.o-intro .o-strapline { font:590 clamp(44px,5vw,84px)/1.12 var(--heading); letter-spacing:-.04em }
+.o-intro .o-strapline+p { margin-top:24px; max-width:34ch; color:#d9eae0; font-size:18px }
 .o-entry { background:var(--cream); display:grid; place-items:center; padding:clamp(30px,5vw,86px) }
 .o-form { width:min(100%,440px) }
 .o-form>p:not(.o-kicker) { margin:14px 0 24px; font-size:16px; color:var(--muted) }
@@ -48,7 +48,7 @@
 .o-notice { background:#d9f1e3; color:#105139 }
 .o-app { --side:248px }
 .o-side { margin:0; border:0; display:flex; flex-direction:column; position:fixed; inset:0 auto 0 0; z-index:10; padding:27px 16px 22px; width:var(--side); overflow-y:auto; background:#0d3d34; color:#fff }
-.o-side .o-brand { margin-left:6px; font-size:18px; gap:8px }
+.o-side .o-brand { margin-left:6px; font-size:22px; gap:8px }
 .o-side .o-brand img { width:40px }
 .o-side nav { margin:12px 0 22px }
 .o-side nav small { display:block; margin:24px 13px 9px; font-size:10px; text-transform:uppercase; letter-spacing:.16em; font-weight:700; color:#a2c4b7 }
@@ -70,10 +70,10 @@
 .o-toggle,.o-shade { display:none }
 .o-work { padding:clamp(26px,3vw,54px); max-width:1600px; margin:auto }
 .o-section { margin-bottom:30px }
-.o-section p,.o-welcome h2+p,.o-account p { margin-top:9px; color:var(--muted); font-size:16px }
+.o-section p,.o-welcome h1+p,.o-account p { margin-top:9px; color:var(--muted); font-size:16px }
 .o-welcome { background:#faf4e5; position:relative; isolation:isolate; padding:clamp(24px,2.8vw,45px); border-radius:18px; overflow:hidden; border:1px solid #efe4cc }
 .o-welcome::after { opacity:.35; mask-image:linear-gradient(100deg,transparent 40%,black) }
-.o-welcome h2 { font-size:clamp(31px,3vw,49px); text-wrap:pretty }
+.o-welcome h1 { font-size:clamp(31px,3vw,49px); text-wrap:pretty; overflow-wrap:anywhere }
 .o-welcome em { color:var(--pine) }
 .o-stats,.o-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-block:23px }
 .o-stats a,.o-box { background:white; border:1px solid var(--edge); border-radius:16px; box-shadow:0 4px 16px #133d3103; min-width:0 }
@@ -178,8 +178,8 @@ body:has(.o-dialog[open]) { overflow:hidden }
  .o-overview-panels { grid-template-columns:1fr }
  .o-empty { min-height:170px; padding:18px }
  .o-welcome { padding:24px 20px }
- .o-welcome h2 { font-size:33px }
- .o-welcome h2+p,.o-section p { font-size:14px }
+ .o-welcome h1 { font-size:33px }
+ .o-welcome h1+p,.o-section p { font-size:14px }
  .o-box h2 { font-size:23px }
  .o-toolbar { padding:14px; justify-content:flex-start; gap:8px }
  .o-search { width:100% }

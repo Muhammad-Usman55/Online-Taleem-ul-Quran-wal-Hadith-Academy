@@ -1,5 +1,6 @@
 import Link from 'next/link'
-export const metadata={title:'Page not found | Taleem Ul Quraan'}
+import {site} from '../lib/site.mjs'
+export const metadata={title:'Page not found | '+site.name}
 export default function NotFound(){
  return <section className="banner center"><div className="wrap">
   <h1>Page not found</h1>

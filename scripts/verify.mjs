@@ -1,13 +1,48 @@
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
-import {phone} from '../lib/site.mjs'
+import {brand,phone,site} from '../lib/site.mjs'
 import {pages} from '../lib/catalog.mjs'
+import {lessons} from '../source/course-lessons.mjs'
+import {worship} from '../source/worship.mjs'
+import {learningGuides} from '../source/learning-guides.mjs'
 
 const dir=join(process.cwd(),'.next','server','app')
 if(!existsSync(dir))throw Error('Run npm run build first.')
 const read=file=>readFileSync(join(dir,file),'utf8')
+const blog=read('blog.html')
+for(const guide of learningGuides){
+ const {id,title,targetKeyword,course,sections}=guide
+ const item=pages.get(id),html=read(id+'.html')
+ const keyword=targetKeyword.toLowerCase()
+ assert(item.guide&&item.indexable&&item.schema[0]['@type']==='BlogPosting','Article metadata for '+id)
+ assert.equal(item.schema[0].keywords,targetKeyword)
+ assert.equal(item.title,title)
+ assert(guide.intro.toLowerCase().includes(keyword)&&guide.description.toLowerCase().includes(keyword),'Keyword coverage on '+id)
+ assert(blog.includes('href="/'+id+'" data-keywords="'+targetKeyword+'"'),'Search entry for '+id)
+ assert(read(site.courses[course].slug+'.html').includes('href="/'+id+'"'),'Course link to '+id)
+ assert.equal((html.match(/<h2 id="step-\d+">/g)||[]).length,sections.length,'Article headings on '+id)
+ assert(html.includes('id="reflection"'),'Study notes for '+id)
+}
+const prayers=worship.filter(g=>g.prayer)
+assert.deepEqual(prayers.map(g=>[g.prayer,g.units]),[['Fajr',2],['Dhuhr',4],['Asr',4],['Maghrib',3],['Isha',4]])
+for(const guide of worship){
+ const html=read(guide.id+'.html')
+ const item=pages.get(guide.id)
+ assert(item.guide&&item.indexable&&item.schema[0]['@type']==='BlogPosting','Article metadata for '+guide.id)
+ assert(blog.includes('href="/'+guide.id+'"')&&html.includes('id="reflection"'),'Blog navigation for '+guide.id)
+ assert.equal((html.match(/<h2 id="step-\d+">/g)||[]).length,guide.sections.length,guide.id+' headings')
+ for(const [url] of guide.sources){
+  assert(html.includes('href="'+url.replace(/^([a-z0-9-]+)\.html/,'/$1')+'"'),'Missing source on '+guide.id)
+ }
+ if(guide.prayer||guide.short==='Namaz'){
+  for(const p of prayers)assert(html.includes('href="/'+p.id+'"'),'Missing prayer link on '+guide.id)
+ }
+}
 const office=read('admin.html')
+assert.equal(brand.shortName+' '+brand.subtitle,brand.name,'Check the two lines of the academy name')
+const academyName=brand.name.replaceAll('&','&amp;')
+assert(office.includes(' | '+academyName+'</title>'),'Check admin title')
 assert(office.includes('noindex')&&!office.includes('academy-office=')&&!office.includes('example.test'),'Check admin shell')
 for(const role of ['student','teacher']){
  assert(!read(role+'-login.html').includes('Use demo account'),'Sample login must be disabled')
@@ -15,6 +50,8 @@ for(const role of ['student','teacher']){
 const titles=new Set(),descriptions=new Set(),urls=new Set()
 const targetIds=new Map(),links=[]
 const checkedAssets=new Set()
+assert.deepEqual(Object.keys(lessons).sort(),site.courses.map(c=>c.slug).sort(),'Course lesson coverage')
+const prompts=new Set(),courseQuestions=new Set()
 for(const [slug,page] of pages){
  if(slug==='404')continue
  const html=read(slug+'.html')
@@ -25,11 +62,28 @@ for(const [slug,page] of pages){
  const desc=html.match(/name="description" content="([^"]+)"/)?.[1]
  const canonical=html.match(/rel="canonical" href="([^"]+)"/)?.[1]
  assert(title&&desc&&canonical&&!titles.has(title),'Metadata on '+slug)
+ assert(title.endsWith(' | '+academyName)&&html.includes('property="og:site_name" content="'+academyName+'"'),'Academy name on '+slug)
  titles.add(title)
  assert.equal(new URL(canonical).pathname,slug==='index'?'/':'/'+slug)
  assert.equal((html.match(/<h1[ >]/g)||[]).length,1,'Check H1 on '+slug)
  const schema=JSON.parse(html.match(/application\/ld\+json">([^<]+)<\/script>/)[1])
  assert([schema].flat().every(s=>s['@type']),'Check schema on '+slug)
+ if(Object.hasOwn(lessons,slug)){
+   const example=lessons[slug]
+   const course=site.courses.find(c=>c.slug===slug)
+   assert.deepEqual(schema[0].teaches,course.steps.map(([skill])=>skill),slug+' outline')
+   assert(example.related!==slug&&Object.hasOwn(lessons,example.related),'Related course on '+slug)
+   assert(!prompts.has(example.prompt),'Repeated lesson prompt on '+slug)
+   prompts.add(example.prompt)
+   const includes=text=>html.includes(text.replaceAll('&','&amp;').replaceAll('"','&quot;'))
+   assert(page.description.endsWith(example.preview),'Check default description on '+slug)
+   for(const text of [example.prepare,example.prompt,example.answer])assert(includes(text),'Missing lesson content on '+slug)
+   assert.equal(example.questions.length,3,slug+' questions')
+   for(const [question,answer] of example.questions){
+     assert(!courseQuestions.has(question)&&includes(question)&&includes(answer),'Check course question on '+slug)
+     courseQuestions.add(question)
+   }
+ }
  if(page.indexable){
    assert(!descriptions.has(desc),'Repeated description on '+slug)
    descriptions.add(desc)

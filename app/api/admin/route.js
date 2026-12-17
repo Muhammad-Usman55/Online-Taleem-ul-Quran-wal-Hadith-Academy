@@ -2,7 +2,7 @@ import {NextResponse} from 'next/server'
 import {revalidatePath} from 'next/cache'
 import {createHash,timingSafeEqual} from 'node:crypto'
 import {readFileSync} from 'node:fs'
-import {connect,derive,token,useLocal} from '../../../lib/database.mjs'
+import {connect,derive,token} from '../../../lib/database.mjs'
 import {verify,field,emailAddress,password,reject,submitEnquiry,snapshot,mutate} from '../../../lib/office.mjs'
 
 export const runtime='nodejs'
@@ -10,9 +10,9 @@ const ttl=4*60*60
 const digest=value=>createHash('sha256').update(value).digest('hex')
 const reply=(data,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
 const now=()=>Math.floor(Date.now()/1000)
-function setupKey(){
+function setupKey(host){
  if(process.env.ADMIN_SETUP_KEY)return process.env.ADMIN_SETUP_KEY.trim()
- if(useLocal&&!process.env.ACADEMY_SQLITE_PATH){
+ if(!process.env.VERCEL&&!process.env.ACADEMY_SQLITE_PATH&&/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)){
   try{return readFileSync('.data/admin-setup.txt','utf8').trim()}catch{}
  }
  return ''
@@ -57,7 +57,7 @@ export async function POST(req){
   }
   const [owner]=await q('SELECT name,email,salt,hash FROM academy_owner WHERE id=1')
   if(!owner){
-   const secret=setupKey()
+   const secret=setupKey(host)
    if(action==='check')return reply({setup:true,configured:secret.length>=32})
    if(action!=='setup')reject('Owner setup required.',401)
    await limit(q,req,action)

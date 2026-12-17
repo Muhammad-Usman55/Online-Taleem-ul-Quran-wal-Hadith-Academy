@@ -1,6 +1,6 @@
-# Artwork for Online Taleemulquraan wl Hadees Academy
+# Artwork for Al Bayan Quran & Hadith Academy
 
-The original [Facebook page](https://www.facebook.com/Onlinetaleemulquraan) supplied the name, city and seal in `public/assets/academy.jpg`. The small vector mark is a simplified interpretation for use at navigation and favicon sizes.
+The original [Facebook page](https://www.facebook.com/Onlinetaleemulquraan) supplied the city and the former seal archived in `source/original-seal.jpg`. The website uses `public/assets/mark.svg` in the navigation, footer, About page, admin panel and favicon.
 
 ## Homepage artwork
 

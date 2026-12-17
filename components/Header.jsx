@@ -9,7 +9,7 @@ function NavLink(props){
  return <Link {...props} prefetch={false}/>
 }
 
-export default function Header({courses,resources,accounts}){
+export default function Header({brand,courses,resources,accounts}){
  const pathname=usePathname()
  const home=pathname==='/'
  const [expanded,expand]=useState(false)
@@ -31,6 +31,11 @@ export default function Header({courses,resources,accounts}){
    try{setSignedIn(Boolean(sessionStorage.getItem('classroom')))}catch{}
  },[pathname])
  useEffect(()=>()=>clearTimeout(closeTimer.current),[])
+ useEffect(()=>{
+   const update=e=>setSignedIn(e.detail)
+   window.addEventListener('classroom-access',update)
+   return ()=>window.removeEventListener('classroom-access',update)
+ },[])
  useEffect(()=>{
    const media=matchMedia('(max-width:980px)')
    const outside=e=>{
@@ -121,7 +126,7 @@ export default function Header({courses,resources,accounts}){
  </details>
  return <header ref={root} onClick={e=>{if(e.target.closest('a'))close()}}>
  <div className="wrap header-inner">
-   <Brand/>
+   <Brand brand={brand}/>
    <nav id="nav" className={expanded?'open':''} aria-label="Main">
      <NavLink href="/" aria-current={active('/')}>Home</NavLink>
      {gridMenu('courses','Courses',courses)}

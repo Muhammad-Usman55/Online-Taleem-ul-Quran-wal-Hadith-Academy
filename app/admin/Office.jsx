@@ -61,9 +61,6 @@ async function request(action,data={}){
  if(!r.ok)throw Object.assign(Error(result.error),{status:r.status})
  return result
 }
-function Identity(){
- return <a href="/" className="o-brand"><img src="/assets/mark.svg" alt="" width="46" height="46"/><span>Taleem Ul Quraan<small>WL HADEES ACADEMY</small></span></a>
-}
 function Input({label,multi,options,wide=false,type='text',value='',optional=false,...props}){
  const attrs={defaultValue:value??'',required:!optional,...props}
  return <label className={wide?'o-wide':''}><span>{label}</span>
@@ -71,17 +68,17 @@ function Input({label,multi,options,wide=false,type='text',value='',optional=fal
   :multi?<textarea {...attrs} rows={multi}/>:<input type={type} {...attrs}/>}
  </label>
 }
-function Gate({session,submit,error,busy,retry}){
+function Gate({identity,session,submit,error,busy,retry}){
  const setup=session?.setup
  return <div className="office o-gate"><div className="o-intro">
-  <Identity/>
-  <div><p className="o-kicker">Academy administration</p><h1>One place for<br/>your <em>academy.</em></h1><p>Manage lessons, support learners and keep your teaching team connected.</p></div>
+  {identity}
+  <div><p className="o-kicker">Academy administration</p><p className="o-strapline">One place for<br/>your <em>academy.</em></p><p>Manage lessons, support learners and keep your teaching team connected.</p></div>
   <a href="/" className="o-link">Back to website <Glyph name="arrow"/></a>
  </div>
  <div className="o-entry">
   <div className="o-form"><a className="o-mobile-home" href="/">← Back to website</a>
   <p className="o-kicker">Private access</p>
-  <h2>{!session?'Academy office':setup?'Set up your account':'Admin sign in'}</h2>
+  <h1>{!session?'Academy office':setup?'Set up your account':'Admin sign in'}</h1>
   {session&&<p>{setup?'Create the first administrator using your private setup code.':'Use your administrator email and password.'}</p>}
   {error&&<div className="o-error" role="alert">{error}</div>}
   {!session?error?<button className="o-btn" onClick={retry}>Try again</button>:<p role="status">Connecting…</p>:
@@ -102,7 +99,7 @@ function Overview({data,people,edit}){
  const counts=[['students','Active students',people.students.filter(s=>s.active).length],['teachers','Active teachers',people.teachers.filter(s=>s.active).length],['lessons','Upcoming classes',upcoming.length],['enquiries','New enquiries',fresh.length]]
  return <>
   <section className="o-welcome"><div><p className="o-kicker">{new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
-   <h2>Assalamu Alaikum, <em>{data.profile.name.split(' ')[0]}</em></h2>
+   <h1>Assalamu Alaikum, <em>{data.profile.name.split(' ')[0]}</em></h1>
    <p>Here’s what’s happening at your academy.</p></div>
    <button className="o-btn" onClick={()=>edit('lessons')}><Glyph name="add"/>Schedule class</button>
   </section>
@@ -174,11 +171,15 @@ function Editor({record,data,people,close,save,busy,error}){
  const {tab,item:r}=record
  const isPerson=['teachers','students'].includes(tab),site=['courses','pages'].includes(tab)
  const [student,pick]=useState(r.student||'')
+ const [attendance,setAttendance]=useState(r.state||'Scheduled')
  const selected=people.students.find(p=>p.id===Number(student))
+ const teacherId=attendance!=='Scheduled'&&r.student===selected?.id?r.teacher:selected?.teacher
+ const activeTeachers=new Set(people.teachers.filter(p=>p.active).map(p=>p.id))
+ const learners=tab==='lessons'?people.students.filter(p=>p.id===r.student||activeTeachers.has(p.teacher)):people.students
  const accountOptions=arr=>[['','Choose an account'],...arr.filter(p=>p.active||p.id===r.student||p.id===r.teacher).map(p=>[p.id,p.name+' · '+p.email])]
  const needsStudent=['lessons','tasks','invoices'].includes(tab)
- const missing=needsStudent&&!people.students.some(p=>p.active&&(tab!=='lessons'||p.teacher))&&!r.id
- const needTeacher=tab==='lessons'&&!people.teachers.some(p=>p.active)
+ const missing=needsStudent&&!learners.some(p=>p.active)&&!r.id
+ const needTeacher=tab==='lessons'&&!activeTeachers.size
  const submit=e=>{
   e.preventDefault()
   const v=Object.fromEntries(new FormData(e.currentTarget))
@@ -207,13 +208,13 @@ function Editor({record,data,people,close,save,busy,error}){
      {isPerson&&<p className="o-hint o-wide">Share the password privately. Saving account changes ends previous classroom sessions.</p>}
      {tab==='teachers'&&r.id&&<p className="o-hint o-wide">Students · {people.students.filter(p=>p.teacher===r.id).map(p=>p.name).join(', ')||'None assigned'}</p>}
     </>}
-    {needsStudent&&<Input name="student" label="Student" value={r.student} options={accountOptions(people.students)} onChange={e=>pick(e.target.value)} wide/>}
+    {needsStudent&&<Input name="student" label="Student" value={r.student} options={accountOptions(learners)} onChange={e=>pick(e.target.value)} wide/>}
     {tab==='lessons'&&<>
-     {student&&<p className="o-wide o-hint">Teacher · {people.name(selected?.teacher)}</p>}
+     {student&&<p className="o-wide o-hint">Teacher · {people.name(teacherId)}{attendance==='Scheduled'&&!activeTeachers.has(teacherId)&&' · Assign an active teacher before scheduling.'}</p>}
      <Input name="course" label="Course" value={r.course} options={['',...data.pages.filter(p=>p.course).map(p=>p.name)]} wide/>
      <Input name="starts" label="Local date and time" type="datetime-local" value={r.starts?isoLocal(r.starts):''}/>
      <Input name="minutes" type="number" min="5" max="240" label="Length in minutes" value={r.minutes}/>
-     <Input name="state" label="Attendance" value={r.state||'Scheduled'} options={['Scheduled','Attended','Absent','Cancelled']} wide/>
+     <Input name="state" label="Attendance" value={attendance} onChange={e=>setAttendance(e.target.value)} options={['Scheduled','Attended','Absent','Cancelled']} wide/>
      <Input name="meeting" type="url" label="Private meeting link · HTTPS" value={r.meeting} maxLength={500} wide optional/>
      <Input name="notes" label="Internal notes" value={r.notes} maxLength={1200} multi={3} wide optional/>
     </>}
@@ -276,7 +277,7 @@ function Pricing({tuition,save,busy}){
  </form>
 }
 
-function Dashboard({data,save,refresh,busy,error,clear,notice}){
+function Dashboard({identity,data,save,refresh,busy,error,clear,notice}){
  const [tab,setTab]=useState('overview')
  const [drawer,open]=useState(false)
  const [record,setRecord]=useState(null)
@@ -301,7 +302,7 @@ function Dashboard({data,save,refresh,busy,error,clear,notice}){
  return <div className="office o-app">
   {drawer&&<button className="o-shade" onClick={()=>open(false)} aria-label="Close navigation"/>}
   <aside className={'o-side'+(drawer?' expanded':'')} id="officeNav">
-   <Identity/>
+   {identity}
    <nav aria-label="Administration">{navigation.map(([label,group])=><div key={label}><small>{label}</small>
     {group.map(([id,title])=><a key={id} href={'#'+id} aria-current={tab===id?'page':undefined} onClick={()=>open(false)}><Glyph name={id}/>{title}{id==='enquiries'&&count>0&&<b>{count}</b>}</a>)}
    </div>)}</nav>
@@ -331,7 +332,7 @@ function Dashboard({data,save,refresh,busy,error,clear,notice}){
  </div>
 }
 
-export default function Office(){
+export default function Office({identity}){
  const [data,set]=useState(null),[busy,working]=useState(false),[error,fail]=useState(''),[notice,tell]=useState('')
  const generation=useRef(0)
  const clear=()=>{fail('');tell('')}
@@ -380,6 +381,6 @@ export default function Office(){
   if(data.setup&&values.password!==values.confirm){fail('The passwords do not match.');return}
   save(data.setup?'setup':'login',values)
  }
- if(!data?.profile)return <Gate session={data} {...{submit,busy,error}} retry={refresh}/>
- return <Dashboard {...{data,busy,error,notice,clear,save,refresh}}/>
+ if(!data?.profile)return <Gate session={data} {...{identity,submit,busy,error}} retry={refresh}/>
+ return <Dashboard {...{identity,data,busy,error,notice,clear,save,refresh}}/>
 }

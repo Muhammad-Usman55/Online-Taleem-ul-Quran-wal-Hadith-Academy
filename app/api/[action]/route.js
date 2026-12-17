@@ -50,7 +50,7 @@ export async function POST(req,{params}){
      await query('INSERT INTO academy_sessions(digest,person,expires) VALUES($1,$2,$3)',[digest(secret),user.id,now+ttl])
      return cookie({role:user.role},secret,ttl)
    }
-   const [user]=await query('SELECT u.id,u.role,u.name FROM users u JOIN academy_sessions s ON s.person=u.id WHERE s.digest=$1 AND s.expires>$2 AND u.id NOT IN (SELECT person FROM suspended_accounts)',[previous,now])
+   const [user]=await query('SELECT u.id,u.role,u.name,s.expires FROM users u JOIN academy_sessions s ON s.person=u.id WHERE s.digest=$1 AND s.expires>$2 AND u.id NOT IN (SELECT person FROM suspended_accounts)',[previous,now])
    if(!user)return fail(401,'Sign in to continue.')
    const teacher=user.role==='teacher'
    const students=teacher?await query("SELECT id,name FROM users WHERE role='student' AND teacher=$1 AND id NOT IN (SELECT person FROM suspended_accounts) ORDER BY name",[user.id]):[]
@@ -66,7 +66,8 @@ export async function POST(req,{params}){
    }
    const tasks=await query(`SELECT t.id,t.task,t.done,t.due,u.name FROM tasks t JOIN users u ON u.id=t.student WHERE ${teacher?'u.teacher':'u.id'}=$1 ORDER BY t.done,t.due,t.id DESC`,[user.id])
    const lessons=await query(`SELECT l.course,l.starts,l.minutes,l.state,l.meeting,u.name FROM lessons l JOIN users u ON u.id=l.${teacher?'student':'teacher'} WHERE l.${teacher?'teacher':'student'}=$1 AND l.state='Scheduled' AND l.starts>=$2 ORDER BY l.starts LIMIT 20`,[user.id,new Date(Date.now()-4*3600000).toISOString()])
-   return reply({user,students,tasks,lessons:lessons.filter(l=>Date.parse(l.starts)+l.minutes*60000>Date.now())})
+   const {expires,...profile}=user
+   return reply({user:profile,sessionMs:Math.max(0,Number(expires)*1000-Date.now()),students,tasks,lessons:lessons.filter(l=>Date.parse(l.starts)+l.minutes*60000>Date.now())})
  }catch(error){
    console.error('Portal database error',error.code||error.name)
    return fail(503,'Classroom unavailable. Please contact the academy.')

@@ -6,7 +6,6 @@ import sharp from 'sharp'
 const widths={
   'online-quran-lesson-1536':[480,640,828,960,1080,1280,1536],
   'subjects-1152':[240,360,480,640,900,1152],
-  'academy':[180,340,540,680],
   'reading-1200':[360,480,640,750,960,1200],
   'reading-page':[360,480,640,750,840],
   'study-copy':[360,480,640,750,960,1080]

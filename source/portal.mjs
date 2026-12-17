@@ -20,6 +20,7 @@ export default function portal({site,esc,page,action,button,label,feature,direct
  page('dashboard','Class dashboard','Private class assignments and progress.',
  `<div class="wrap block dashboard"><div class="dashboard-top"><h1>My classroom</h1><button id="logout" class="btn outline" hidden>Sign out</button></div>
  <p role="status">Checking session…</p>
+ <button id="retry-session" class="text-link" hidden>Retry connection</button>
  <div id="signed-out" class="actions" hidden>${button('student-login.html','Student login')}${button('teacher-login.html','Teacher login')}</div>
  <div class="lesson" id="board" hidden><div><div id="lesson-list"></div><h2>Assignments</h2><label class="task-filter">Show<select id="task-filter"><option value="all">All assignments</option><option value="open">To do</option><option value="done">Completed</option></select></label><div id="tasks"></div></div>
  <form class="exercise" id="assign" hidden><h2>Set homework</h2><label>Student<select required id="student"></select></label><label>Task<textarea rows="4" maxlength="500" required id="task"></textarea></label><label>Due date<input type="date" id="due" required></label><button type="submit" class="btn primary">Assign task</button><p role="status" id="assign-result"></p></form>
